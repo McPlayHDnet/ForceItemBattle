@@ -31,7 +31,6 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/** The backpack a player is handed back when they respawn. */
 class RespawnBackpackTest {
 
     private ServerMock server;
@@ -77,7 +76,6 @@ class RespawnBackpackTest {
             assertTrue(GameItems.isBackpack(player.getInventory().getItem(8)));
         }
 
-        /** keepInventory on: what the player keeps in slot 8 is theirs, not the backpack's. */
         @Test
         void whateverIsInSlotEightIsKept() {
             ForceItemPlayer entry = join("Understudy1");
@@ -90,7 +88,6 @@ class RespawnBackpackTest {
             assertEquals(1, backpacksIn(player), "the backpack goes somewhere else");
         }
 
-        /** keepInventory on: the backpack survived the death, so a second one would be a duplicate. */
         @Test
         void aPlayerWhoKeptTheirBackpackIsNotGivenASecond() {
             ForceItemPlayer entry = join("Understudy1");
@@ -116,8 +113,7 @@ class RespawnBackpackTest {
                     mock(TeamsManager.class), mock(TimerManager.class), mock(ResultStage.class));
             server.getPluginManager().registerEvents(listener, MockBukkit.createMockPlugin());
 
-            // respawn() without a death first: MockBukkit's death drops hold nulls for empty slots,
-            // which Paper's never do, so the death handler is not what this is about.
+            // respawn() without a death first: MockBukkit's death drops hold nulls for empty slots, which Paper's never do.
             PlayerMock player = (PlayerMock) join("Understudy1").player();
             player.respawn();
             return player;

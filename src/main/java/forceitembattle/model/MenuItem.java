@@ -52,7 +52,7 @@ public enum MenuItem {
         RESULT
     }
 
-    /** The only thing the reader consults: dispatching on Material let a grass block teleport the player. */
+    /** The only thing the reader consults: dispatching on Material would let a grass block teleport the player. */
     private static final NamespacedKey MARKER_KEY = new NamespacedKey("fib", "menu_item");
 
     private final Material material;

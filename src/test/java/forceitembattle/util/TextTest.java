@@ -37,11 +37,7 @@ class TextTest {
         assertEquals("nothing to do", Text.tagArgument("nothing to do"));
     }
 
-    /**
-     * The bug this guards: an unescaped apostrophe closes the tag argument early, MiniMessage then
-     * fails to parse the tag at all and falls back to emitting the raw markup as literal text, so
-     * the whole line lands in chat as {@code <hover:show_text:'<dark_aqua>That's a Rock...}.
-     */
+    /** An unescaped apostrophe closes the tag argument early and MiniMessage emits the raw markup as literal text. */
     @Test
     void anUnescapedApostropheLeaksTheRawMarkupIntoTheMessage() {
         String rendered = plain("<hover:show_text:'<dark_aqua>That's a Rock, Jim'>[That's a Rock, Jim]</hover>");
@@ -59,7 +55,7 @@ class TextTest {
         assertEquals("[That's a Rock, Jim]", rendered);
     }
 
-    /** The other affected title, and the one whose apostrophe sits mid-word. */
+    /** The other affected title, whose apostrophe sits mid-word. */
     @Test
     void theOtherApostropheTitleAlsoSurvives() {
         String title = "It's so empty";

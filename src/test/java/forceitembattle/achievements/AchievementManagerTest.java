@@ -26,12 +26,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * The rules that fire when the round ends, and the Completionist tiers.
- *
- * <p>Headless: the players are offline so {@code writeUnlock} skips its {@code Bukkit} announcement,
- * and the events are mocked because every handler here dispatches on {@code instanceof}.
- */
+/** The players are offline so {@code writeUnlock} skips its Bukkit announcement. */
 class AchievementManagerTest {
 
     /** The five unlocks {@code checkGameEndAchievements} can produce, in the order it tries them. */
@@ -62,8 +57,7 @@ class AchievementManagerTest {
         settings = mock(GameSettings.class);
         when(settings.isSettingEnabled(GameSetting.ACHIEVEMENTS)).thenReturn(true);
 
-        // The stats loader is only reached by evaluateGlobalAchievements, which these tests do not
-        // exercise: it needs a service to answer.
+        // The stats loader is only reached by evaluateGlobalAchievements, which these tests do not exercise.
         manager = new AchievementManager(roster, phase, settings, mock(CollectionManager.class),
                 storage, new ConcurrentHashMap<>(), null, new FakeAchievementWorld(), true);
     }
@@ -83,7 +77,6 @@ class AchievementManagerTest {
         return player.player().getUniqueId();
     }
 
-    /** Ends the round, the way the game manager does before asking for the end-of-round unlocks. */
     private void endRound() {
         phase.moveTo(GameState.END_GAME);
         manager.checkGameEndAchievements();
@@ -93,10 +86,6 @@ class AchievementManagerTest {
     @DisplayName("the end of a round")
     class GameEnd {
 
-        /**
-         * A clean solo round: no deaths, no back-to-back, no teleporter, never left the Overworld,
-         * and first place because they are the only one playing.
-         */
         @Test
         void aFlawlessSoloRoundUnlocksAllFive() {
             ForceItemPlayer alice = join("a");
@@ -160,7 +149,6 @@ class AchievementManagerTest {
             assertTrue(sink.granted(uuidOf(bob)).contains(Achievements.NO_HANDOUTS));
         }
 
-        /** Ties for first count as a win, so a drawn round hands NO_HANDOUTS to both. */
         @Test
         void aTiedRoundIsAWinForBoth() {
             ForceItemPlayer alice = join("a", 5);
@@ -172,7 +160,6 @@ class AchievementManagerTest {
             assertTrue(sink.granted(uuidOf(bob)).contains(Achievements.NO_HANDOUTS));
         }
 
-        /** A team unlock is recorded as TEAM, naming the other member. */
         @Test
         void aTeamRoundRecordsTheTeammate() {
             ForceItemPlayer alice = join("a");
@@ -189,7 +176,6 @@ class AchievementManagerTest {
             assertEquals(uuidOf(bob), first.teammate());
         }
 
-        /** A spectator is not in the round and did not finish it. */
         @Test
         void aSpectatorUnlocksNothing() {
             ForceItemPlayer watcher = join("a");
@@ -220,7 +206,6 @@ class AchievementManagerTest {
             assertTrue(sink.unlocks.isEmpty());
         }
 
-        /** Re-running the end of a round must not re-announce what the player already holds. */
         @Test
         void anAlreadyHeldUnlockIsNotSentTwice() {
             ForceItemPlayer alice = join("a");
@@ -232,12 +217,7 @@ class AchievementManagerTest {
             assertFalse(sink.granted(uuidOf(alice)).contains(Achievements.CHICOT));
         }
 
-        /**
-         * Recorded, not endorsed: the end-of-round unlocks do not run the Completionist check, where
-         * every other grant path does. In a real round the gap closes a moment later, because
-         * {@code evaluateGlobalAchievements} runs next and ends with one — but only for a player who
-         * is online with their stats loaded.
-         */
+        /** Pins a known gap, not a desired rule: the tiers are checked by evaluateGlobalAchievements, which runs next. */
         @Test
         void theEndOfRoundUnlocksDoNotCheckTheTiers() {
             ForceItemPlayer alice = join("a");
@@ -254,11 +234,7 @@ class AchievementManagerTest {
     @DisplayName("the Completionist tiers")
     class MetaTiers {
 
-        /**
-         * One pass is enough because {@link CompletionistRule} cannot require a META achievement, so
-         * granting one here can never satisfy another. This replaced a {@code while (grantedAny)}
-         * fixpoint whose second pass could only ever grant nothing.
-         */
+        /** One pass suffices because {@link CompletionistRule} cannot require a META achievement. */
         @Test
         void aTierCannotRequireAnotherTier() {
             for (Achievements achievement : Achievements.values()) {
@@ -271,7 +247,6 @@ class AchievementManagerTest {
             }
         }
 
-        /** Holding every ROUND achievement is what Completionist+ is. */
         @Test
         void everyRoundAchievementUnlocksTheFirstTier() {
             grantAll(ALICE, AchievementScope.ROUND);
@@ -282,7 +257,6 @@ class AchievementManagerTest {
             assertEquals(List.of(Achievements.COMPLETIONIST), sink.granted(ALICE));
         }
 
-        /** The second tier wants the other two scopes as well, and both are granted in one pass. */
         @Test
         void everyScopeUnlocksBothTiers() {
             grantAll(ALICE, AchievementScope.ROUND, AchievementScope.GLOBAL, AchievementScope.COLLECTION);
@@ -294,7 +268,6 @@ class AchievementManagerTest {
                     sink.granted(ALICE));
         }
 
-        /** One missing achievement is enough to withhold a tier. */
         @Test
         void oneShortIsNotComplete() {
             grantAllBut(ALICE, Achievements.CHICOT, AchievementScope.ROUND);
@@ -305,7 +278,6 @@ class AchievementManagerTest {
             assertTrue(sink.unlocks.isEmpty());
         }
 
-        /** A tier already held is not re-granted, so it is not re-announced either. */
         @Test
         void aHeldTierIsNotGrantedAgain() {
             grantAll(ALICE, AchievementScope.ROUND);

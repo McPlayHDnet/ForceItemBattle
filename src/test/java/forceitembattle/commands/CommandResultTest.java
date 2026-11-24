@@ -26,17 +26,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /result}'s argument handling — the paths that refuse before anything is opened.
- *
- * <p>Only the refusals are reachable here. Opening a result screen builds a {@code ResultScreen}, which builds
- * {@code ItemStack}s, which needs a running server — see {@code HeadlessBoundaryTest}.
- * That is not a gap in this test so much as the reason these three bugs survived: every path that
- * could be tested was a path that returned early, and none of them did.
- *
- * <p>All three were the same shape — an argument that does not name anything, handed onward as if
- * it did.
- */
+/** Only the refusals: opening a result screen is out of scope here. */
 class CommandResultTest {
 
     private ServerMock server;
@@ -93,13 +83,11 @@ class CommandResultTest {
             when(teamManager.getTeams()).thenReturn(List.of(mock(Team.class)));
         }
 
-        /** A failed parse must not fall through into a result screen built from two nulls. */
         @Test
         void textThatIsNotANumberIsRefused() {
             assertTold(run("#banana"), "Invalid team.");
         }
 
-        /** This used to index the team list, and an out-of-range index threw out of the command. */
         @Test
         void aTeamNumberPastTheEndIsRefused() {
             assertDoesNotThrow(() -> assertTold(run("#99"), "Invalid team."));
@@ -129,10 +117,6 @@ class CommandResultTest {
             assertTold(run("not-a-uuid"), "Invalid UUID.");
         }
 
-        /**
-         * A well-formed id for somebody who never played resolved to a null roster entry, which the
-         * result screen then dereferenced.
-         */
         @Test
         void aUuidNobodyOnTheRosterHoldsIsRefused() {
             assertDoesNotThrow(() ->

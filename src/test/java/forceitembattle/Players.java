@@ -6,22 +6,13 @@ import static org.mockito.Mockito.when;
 import java.util.UUID;
 import org.bukkit.entity.Player;
 
-/**
- * Mocked Bukkit players for tests.
- *
- * Only the UUID and the name are stubbed — that is everything the code under test touches, and keeping
- * the mock this thin means a test fails loudly if the code under test starts reaching for the
- * server instead of staying in our own objects.
- */
+/** Only UUID and name are stubbed, so a test fails loudly if the code under test reaches for the server. */
 public final class Players {
 
     private Players() {
     }
 
-    /**
-     * @param seed a single hex digit, so UUID ordering is predictable — {@code "a"} sorts before
-     *             {@code "b"}, which is what the primary-writer rule keys on
-     */
+    /** @param seed a single hex digit, so UUID ordering (which the primary-writer rule keys on) is predictable */
     public static Player mockPlayer(String seed) {
         Player player = mock(Player.class);
         when(player.getUniqueId()).thenReturn(

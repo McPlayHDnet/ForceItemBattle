@@ -31,10 +31,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/** The submission a finished round produces: placement, the win flag, timings, and who is left out. */
 class MatchSubmissionTest {
 
-    /** Fixed so the timings below are exact rather than approximately now. */
     private static final long START = 1_000_000L;
 
     private CapturingMatchSink sink;
@@ -79,7 +77,6 @@ class MatchSubmissionTest {
         return player;
     }
 
-    /** A find of {@code material} at {@code atMillis}, recorded against whoever owns the score. */
     private static void found(ForceItemPlayer player, Material material, long atMillis, boolean skipped) {
         player.recordFoundItem(new ForceItem(material, "1s", atMillis, new BackToBack(false), skipped,
                 player.player().getUniqueId()));
@@ -114,10 +111,7 @@ class MatchSubmissionTest {
             assertEquals(10L, participantOf(request, alice.player().getUniqueId()).getFinalScore());
         }
 
-        /**
-         * A player with no placement is written as 0 rather than left null, because placement is a
-         * required column; nobody is placed 0, so it reads as "did not place".
-         */
+        /** Placement is a required column; nobody is placed 0, so 0 reads as "did not place". */
         @Test
         void anUnplacedPlayerIsRecordedAsZeroAndNotAsAWinner() {
             ForceItemPlayer alice = join("a", 0);
@@ -128,7 +122,6 @@ class MatchSubmissionTest {
             assertFalse(participantOf(request, alice.player().getUniqueId()).getWon());
         }
 
-        /** A spectator did not play the match and gets no row on its page. */
         @Test
         void aSpectatorIsLeftOut() {
             ForceItemPlayer alice = join("a", 0);
@@ -141,7 +134,6 @@ class MatchSubmissionTest {
             assertEquals(alice.player().getUniqueId(), request.getParticipants().getFirst().getPlayerUuid());
         }
 
-        /** On a team the placement is the team's, and both members carry it. */
         @Test
         void teammatesShareOnePlacement() {
             ForceItemPlayer alice = join("a", 0);
@@ -167,7 +159,6 @@ class MatchSubmissionTest {
     @DisplayName("item timings")
     class Timings {
 
-        /** The first item is measured from the match start, every later one from the one before it. */
         @Test
         void eachItemIsMeasuredFromThePreviousHandIn() {
             ForceItemPlayer alice = join("a", 2);
@@ -181,11 +172,7 @@ class MatchSubmissionTest {
             assertEquals(20, items.getLast().getSecondsTaken());
         }
 
-        /**
-         * The other half of the pause rule, and the half {@link PauseAccountingTest} cannot see: a
-         * pause that falls outside an item's window must leave that window alone. The subtraction
-         * itself is arithmetic and covered there; that it is applied per-window is covered here.
-         */
+        /** The subtraction is covered by {@link PauseAccountingTest}; this covers that it is applied per window. */
         @Test
         void aPauseOutsideAWindowLeavesItAlone() {
             ForceItemPlayer alice = join("a", 2);
@@ -199,7 +186,6 @@ class MatchSubmissionTest {
             assertEquals(60, submit(Map.of(alice, 1)).getItems().getLast().getSecondsTaken());
         }
 
-        /** A skip is still an item on the page, flagged as one. */
         @Test
         void aSkippedItemIsFlagged() {
             ForceItemPlayer alice = join("a", 1);
@@ -208,7 +194,6 @@ class MatchSubmissionTest {
             assertTrue(submit(Map.of(alice, 1)).getItems().getFirst().getSkipped());
         }
 
-        /** The rarity is only carried when the back-to-back was actually active. */
         @Test
         void anInactiveBackToBackCarriesNoRarity() {
             ForceItemPlayer alice = join("a", 1);
@@ -228,7 +213,7 @@ class MatchSubmissionTest {
             assertEquals("LEGENDARY", submit(Map.of(alice, 1)).getItems().getFirst().getB2bRarity());
         }
 
-        /** Wall-clock timestamps can run backwards over a clock adjustment; a negative is clamped. */
+        /** Wall-clock timestamps can run backwards over a clock adjustment. */
         @Test
         void aBackwardsTimestampIsClampedToZero() {
             ForceItemPlayer alice = join("a", 1);
@@ -243,7 +228,6 @@ class MatchSubmissionTest {
     @DisplayName("the submission itself")
     class Submission {
 
-        /** Every setting is snapshotted, so the page can say what the round was played under. */
         @Test
         void everySettingIsSnapshotted() {
             join("a", 0);
@@ -267,7 +251,7 @@ class MatchSubmissionTest {
             assertEquals(matchId, sink.matchId);
         }
 
-        /** The game loop hangs collection-achievement evaluation off this; it runs once. */
+        /** The game loop hangs collection-achievement evaluation off this callback. */
         @Test
         void thePersistedCallbackRunsOnce() {
             join("a", 0);

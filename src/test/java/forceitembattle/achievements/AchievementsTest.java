@@ -42,14 +42,8 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
-/**
- * The {@link Achievements} table itself — 80 constants and the unchecked cast that drives them.
- *
- * <p>{@code AchievementManager} casts each handler to {@code AchievementHandler<Object>}
- * and hands it a tracker from that same handler's {@code createProgress()}. A handler that disagrees
- * with itself about its progress type throws {@code ClassCastException} mid-round, for one
- * achievement, whenever its trigger first fires. So every ROUND constant is driven here instead.
- */
+// AchievementManager casts each handler to AchievementHandler<Object>; a handler that disagrees with itself about its
+// progress type throws ClassCastException mid-round, so every ROUND constant is driven here.
 class AchievementsTest {
 
     private ServerMock server;
@@ -82,7 +76,6 @@ class AchievementsTest {
         }
     }
 
-    /** Titles are what a player reads in the menu; two the same is a bug you only notice in game. */
     @Test
     void titlesAreUnique() {
         Map<String, Achievements> byTitle = new HashMap<>();
@@ -118,7 +111,6 @@ class AchievementsTest {
         }
     }
 
-    /** Only ROUND achievements are handler-driven; the trigger map is built from exactly those. */
     @Test
     void onlyRoundAchievementsHaveAHandler() {
         for (Achievements achievement : Achievements.values()) {
@@ -139,7 +131,6 @@ class AchievementsTest {
         }
     }
 
-    /** Every ROUND achievement, driven exactly as {@code AchievementManager} drives it. */
     @Test
     void everyRoundHandlerAcceptsItsOwnProgressTracker() {
         List<String> failures = new ArrayList<>();
@@ -169,7 +160,6 @@ class AchievementsTest {
         assertTrue(failures.isEmpty(), String.join("\n", failures));
     }
 
-    /** Driving the same handler repeatedly must not throw either — progress accumulates. */
     @Test
     void everyRoundHandlerSurvivesRepeatedEvaluation() {
         assertDoesNotThrow(() -> {
@@ -191,7 +181,6 @@ class AchievementsTest {
         });
     }
 
-    /** A representative event per trigger — the same kinds the listeners actually deliver. */
     private Event eventFor(Trigger trigger) {
         PlayerMock player = (PlayerMock) this.participant.player();
         return switch (trigger) {
@@ -240,13 +229,7 @@ class AchievementsTest {
         return event;
     }
 
-    // --- LOOT achievements are bound to a loot table by name ----------------------------------
-
-    /**
-     * A LOOT achievement bound to a table that does not exist can never fire, silently — LEGENDARY
-     * shipped that way. The legendary items live in the storage chest's table
-     * ({@code FIB_Worldgen/data/fib/loot_table/antimatter_depths_storage.json}).
-     */
+    /** A LOOT achievement bound to a nonexistent table never fires, silently; the legendaries live in antimatter_depths_storage. */
     @Test
     void legendaryFiresForTheStorageTableThatActuallyHoldsTheLegendaryItems() {
         assertTrue(fires(Achievements.LEGENDARY, "fib:antimatter_depths_storage", legendaryTemplate()),
@@ -266,7 +249,6 @@ class AchievementsTest {
                 "LEGENDARY should require the legendary_template marker");
     }
 
-    /** A legendary template as the datapack's set_custom_data function produces it. */
     private ItemStack legendaryTemplate() {
         ItemStack stack = new ItemStack(Material.PAPER);
         ItemMeta meta = stack.getItemMeta();
@@ -276,7 +258,6 @@ class AchievementsTest {
         return stack;
     }
 
-    /** Drives the achievement's own handler with a loot event from the named table. */
     @SuppressWarnings("unchecked")
     private boolean fires(Achievements achievement, String lootTableKey, ItemStack... loot) {
         LootTable table = mock(LootTable.class);
@@ -291,11 +272,7 @@ class AchievementsTest {
         return handler.check(event, handler.createProgress(), this.participant, this.achievementWorld);
     }
 
-    /**
-     * The unlock announcement embeds title and description in a single-quoted
-     * {@code <hover:show_text:'...'>}. An apostrophe closes the argument early and MiniMessage dumps
-     * the whole raw line into chat. Run over the table, so the next one fails here and not in chat.
-     */
+    /** An apostrophe closes the announcement's single-quoted hover argument and dumps raw markup into chat. */
     @Test
     void everyAchievementAnnouncementRendersWithoutLeakingMarkup() {
         for (Achievements achievement : Achievements.values()) {

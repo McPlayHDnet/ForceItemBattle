@@ -27,15 +27,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /teams}: who the subcommands act on.
- *
- * <p>Every branch hands a {@link ForceItemPlayer} to {@code TeamsManager}, which dereferences it
- * without checking — so the command's job is to resolve two of them or refuse.
- *
- * <p>The gates themselves (teams enabled, PRE_GAME) are declared preconditions and covered by
- * {@code CustomCommandTest}; these cover what happens once they hold.
- */
+/** {@code TeamsManager} dereferences what it is handed without checking, so the command must resolve both or refuse. */
 class CommandTeamsTest {
 
     private ServerMock server;
@@ -152,7 +144,7 @@ class CommandTeamsTest {
             verify(teamManager).decline(entryOf(caller), entryOf(target));
         }
 
-        /** The double-lookup bug: the null check must guard the object actually used. */
+        /** The null check must guard the object actually used, not a second lookup. */
         @Test
         void anOfflineNameIsRefusedBeforeAnythingIsHandedOver() {
             PlayerMock caller = onRoster("Understudy1");
@@ -163,7 +155,7 @@ class CommandTeamsTest {
             verify(teamManager, never()).invite(any(), any());
         }
 
-        /** Online but never joined the round — TeamsManager would have dereferenced a null. */
+        /** {@code TeamsManager} would dereference a null for someone online who never joined. */
         @Test
         void anOnlineTargetWithNoRosterEntryIsRefused() {
             PlayerMock caller = onRoster("Understudy1");

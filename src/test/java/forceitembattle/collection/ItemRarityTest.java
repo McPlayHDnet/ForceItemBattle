@@ -6,12 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/**
- * {@link ItemRarity}: how rare an item is across everyone who has played.
- *
- * <p>Pure arithmetic over a map, and reachable without a server — the collection loaders stopped
- * needing a plugin when the read side of the service seam was finished.
- */
 class ItemRarityTest {
 
     @Test
@@ -36,10 +30,7 @@ class ItemRarityTest {
         assertEquals(70.0, rarity.percentWith("DIRT"), 0.0001);
     }
 
-    /**
-     * The guard that matters. Before anyone has finished a round the total is zero, and the naive
-     * division would put {@code NaN} or {@code Infinity} on the collection screen rather than 0%.
-     */
+    /** Before anyone has finished a round the total is zero; naive division would show NaN. */
     @Test
     void nobodyHavingPlayedIsZeroPercentNotNaN() {
         ItemRarity rarity = new ItemRarity(Map.of("DIRT", 7L), 0L);
@@ -50,7 +41,6 @@ class ItemRarityTest {
         assertTrue(Double.isFinite(percent), "must not be NaN or Infinity");
     }
 
-    /** A negative total is nonsense but must not produce a negative percentage either. */
     @Test
     void aNegativeTotalIsAlsoZeroPercent() {
         assertEquals(0.0, new ItemRarity(Map.of("DIRT", 7L), -1L).percentWith("DIRT"));

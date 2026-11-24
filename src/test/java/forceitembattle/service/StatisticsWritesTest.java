@@ -20,10 +20,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-/**
- * Which row a number belongs on — including the two mistakes already made once: a counting stat sent
- * by both teammates, and a shared peak written to one member row instead of two.
- */
+/** Including the two mistakes already made once: a counting stat sent by both teammates, a shared peak on one member row. */
 class StatisticsWritesTest {
 
     /** Lower UUID, so Alice is the primary writer of any team she is in. */
@@ -45,7 +42,7 @@ class StatisticsWritesTest {
         return new ForceItemPlayer(bukkit, Material.DIRT, 0, 0);
     }
 
-    /** Returns Alice, teamed with Bob. Both entries are wired, as the roster would have them. */
+    /** Returns Alice, teamed with Bob, both entries wired as the roster would have them. */
     private static ForceItemPlayer teamed(ForceItemPlayer alice, ForceItemPlayer bob) {
         Team team = new Team(1, Material.STONE, 0, 0, alice, bob);
         alice.setCurrentTeam(team);
@@ -66,10 +63,7 @@ class StatisticsWritesTest {
             assertEquals(1, sink.solo.getFirst().update().getGamesPlayedAdd());
         }
 
-        /**
-         * gamesPlayed counts rather than maxes, and both members address the same normalised row.
-         * Sending it from both sides is the doubling this rule exists to prevent.
-         */
+        /** gamesPlayed counts rather than maxes and both members address the same row, so sending from both doubles it. */
         @Test
         void onlyThePrimaryWriterCountsTheTeamsGame() {
             ForceItemPlayer alice = player(ALICE);
@@ -83,7 +77,6 @@ class StatisticsWritesTest {
             assertEquals(1, sink.team.getFirst().update().getGamesPlayedAdd());
         }
 
-        /** A team game never touches the solo table, not even for the member who writes nothing. */
         @Test
         void aTeamGameWritesNoSoloRow() {
             ForceItemPlayer alice = player(ALICE);
@@ -117,10 +110,7 @@ class StatisticsWritesTest {
             assertNull(sink.solo.getFirst().update().getGamesWonAdd());
         }
 
-        /**
-         * The three scopes, on one call: travel is the player's own and lands on their member row,
-         * the score is the team's, and the outcome is player-scoped and always sent.
-         */
+        /** Travel is the player's own (member row), the score is the team's, and the outcome is player-scoped and always sent. */
         @Test
         void aTeamWinnerSplitsAcrossThreeRows() {
             ForceItemPlayer alice = player(ALICE);
@@ -135,7 +125,6 @@ class StatisticsWritesTest {
             assertTrue(sink.solo.isEmpty());
         }
 
-        /** gamesWon counts, so it follows the same primary-writer rule gamesPlayed does. */
         @Test
         void onlyThePrimaryWriterCountsTheTeamsWin() {
             ForceItemPlayer alice = player(ALICE);
@@ -150,10 +139,7 @@ class StatisticsWritesTest {
             assertNull(sink.team.getLast().update().getGamesWonAdd());
         }
 
-        /**
-         * The score maxes rather than counts, so <em>both</em> members send it. Restricting the whole
-         * team update to the primary writer would lose the loser's half of a score they share.
-         */
+        /** The score maxes rather than counts, so both members send it; restricting it to the primary writer loses half. */
         @Test
         void bothMembersSendTheSharedScore() {
             ForceItemPlayer alice = player(ALICE);
@@ -167,7 +153,7 @@ class StatisticsWritesTest {
             assertEquals(42L, sink.team.getLast().update().getHighestScore());
         }
 
-        /** A loss is what resets a win streak, so losers report an outcome too. */
+        /** A loss is what resets a win streak. */
         @Test
         void aLoserStillReportsAnOutcome() {
             writes.recordRoundFinished(player(ALICE), "Alice", 7, 30L, false);
@@ -193,7 +179,6 @@ class StatisticsWritesTest {
             assertEquals(5000L, update.getTotalTimeSpentOnItemsAdd());
         }
 
-        /** A skip breaks the streak, so it is reported on no row at all. */
         @Test
         void aSkipReportsNoStreak() {
             ForceItemPlayer alice = player(ALICE);
@@ -204,7 +189,7 @@ class StatisticsWritesTest {
             assertTrue(sink.team.isEmpty());
         }
 
-        /** In a team game the streak is the team's; the member row has no field for it. */
+        /** The member row has no field for the streak. */
         @Test
         void aTeamFindPutsTheStreakOnTheTeamRow() {
             ForceItemPlayer alice = player(ALICE);
@@ -216,10 +201,7 @@ class StatisticsWritesTest {
             assertEquals(1L, sink.member.getFirst().update().getTotalItemsFoundAdd());
         }
 
-        /**
-         * An unmeasured find sends no time. Zero is a real value the service would add, and the first
-         * find of a round has nothing to measure from.
-         */
+        /** Zero is a real value the service would add, and the first find of a round has nothing to measure from. */
         @Test
         void anUnmeasuredFindSendsNoTime() {
             writes.recordFind(player(ALICE), false, "DIAMOND", false, 1, 0L);
@@ -239,7 +221,6 @@ class StatisticsWritesTest {
             assertEquals(4, sink.solo.getFirst().update().getHighestB2BStreak());
         }
 
-        /** The peak is shared, so both member rows carry it — not only the acting player's. */
         @Test
         void aTeamPeakLandsOnBothMemberRows() {
             ForceItemPlayer alice = player(ALICE);
@@ -254,7 +235,6 @@ class StatisticsWritesTest {
             assertEquals(4, sink.member.getLast().update().getHighestB2BStreak());
         }
 
-        /** Both rows are the same normalised pair; only the member being written to differs. */
         @Test
         void bothWritesAddressTheSamePair() {
             ForceItemPlayer alice = player(ALICE);
@@ -273,10 +253,7 @@ class StatisticsWritesTest {
     @DisplayName("a rarity delta")
     class RarityDelta {
 
-        /**
-         * A delta carries one rarity. Sending four explicit zeros alongside it is a different
-         * payload, and the service adds what it is given.
-         */
+        /** Sending four explicit zeros is a different payload, and the service adds what it is given. */
         @Test
         void onlyTheNonZeroFieldIsSent() {
             writes.recordRarity(ALICE, player(ALICE), Rarity.LEGENDARY);
@@ -312,7 +289,6 @@ class StatisticsWritesTest {
             assertEquals(1L, sink.solo.getFirst().update().getDeathsAdd());
         }
 
-        /** Nobody to attribute it to: a spectator, or someone who connected mid-round. */
         @Test
         void aCounterWithNoRosterEntryWritesNothing() {
             writes.recordPlayerCounter(ALICE, null, PlayerCounter.DEATHS, 1);

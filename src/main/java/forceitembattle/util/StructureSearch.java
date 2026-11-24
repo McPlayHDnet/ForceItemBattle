@@ -38,7 +38,6 @@ public final class StructureSearch {
         return result != null ? result.getLocation() : null;
     }
 
-    /** A found spot, back as a world location. */
     public static Location toLocation(World world, NearestOnGrid.Spot spot) {
         return new Location(world, spot.x(), spot.y(), spot.z());
     }

@@ -27,18 +27,7 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockito.ArgumentCaptor;
 
-/**
- * {@code /info}: which item it describes.
- *
- * <p>That is the whole command, and it was silently wrong. A refactor that replaced a
- * {@code contains()}-then-{@code get()} guard dropped the line that assigns the force item, so
- * during a round {@code /info} began describing whatever the player happened to be holding. Nothing
- * caught it: the unit suite did not reach this command, the round-test harness never issues it, and
- * static analysis cannot see that a deleted assignment mattered.
- *
- * <p>The observable outcome is the stack handed to {@code createRecipeViewer}, so that is what
- * these assert.
- */
+/** Pins a regression where a refactor dropped the force-item assignment and {@code /info} described the held item. */
 class CommandInfoTest {
 
     private ServerMock server;
@@ -67,7 +56,6 @@ class CommandInfoTest {
         MockBukkit.unmock();
     }
 
-    /** Joins someone hunting {@code forceItem}, holding {@code inHand}. */
     private PlayerMock playerHunting(Material forceItem, Material inHand, boolean spectating) {
         PlayerMock player = this.server.addPlayer("Understudy1");
         player.getInventory().setItemInMainHand(new ItemStack(inHand));
@@ -99,10 +87,6 @@ class CommandInfoTest {
             roundPhase.moveTo(GameState.MID_GAME);
         }
 
-        /**
-         * The regression, pinned. With no argument, a participant is told about the item they are
-         * hunting — not the one in their hand.
-         */
         @Test
         void withNoArgumentItDescribesTheForceItem() {
             PlayerMock player = playerHunting(Material.DIAMOND, Material.STONE, false);
@@ -113,7 +97,6 @@ class CommandInfoTest {
                     "/info must describe the force item, not whatever is in hand");
         }
 
-        /** Even with an empty hand, which is the case that used to hit "hold an item". */
         @Test
         void anEmptyHandIsStillFine() {
             PlayerMock player = playerHunting(Material.DIAMOND, Material.AIR, false);
@@ -145,7 +128,6 @@ class CommandInfoTest {
             verify(recipeManager, never()).createRecipeViewer(any(), any());
         }
 
-        /** An explicit argument still wins over the force item. */
         @Test
         void anArgumentBeatsTheForceItem() {
             PlayerMock player = playerHunting(Material.DIAMOND, Material.STONE, false);

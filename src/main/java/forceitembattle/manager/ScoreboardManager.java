@@ -54,7 +54,7 @@ public class ScoreboardManager implements Manager {
     private record Nameplate(String teamName, Component prefix, Component suffix, Player target) {
     }
 
-    /** Built once per update rather than per viewer, which was quadratic on every find. */
+    /** Built once per update rather than per viewer, which would be quadratic on every find. */
     private List<Nameplate> buildNameplates() {
         List<Nameplate> nameplates = new ArrayList<>();
 

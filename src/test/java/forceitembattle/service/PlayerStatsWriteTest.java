@@ -18,13 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-/**
- * Where a player's own contribution gets written.
- *
- * This replaced the same ten-line branch copy-pasted at five call sites (found item, back-to-back
- * rarity, wheel-of-fortune use, death, antimatter teleporter). Routing to the wrong row is silent —
- * the stat lands somewhere, just not where the site meant — so each branch is verified here.
- */
+/** Routing to the wrong row is silent (the stat lands somewhere), so each branch is verified. */
 class PlayerStatsWriteTest {
 
     private static final UUID ALICE = UUID.fromString("00000000-0000-0000-0000-00000000000a");
@@ -57,7 +51,6 @@ class PlayerStatsWriteTest {
         verify(statistics, never()).updateMember(any(), any(), any(), any());
     }
 
-    /** The member row is addressed (player, teammate, member) with the acting player as member. */
     @Test
     void aPlayerInATeamGetsAMemberWriteAgainstTheirOwnContribution() {
         ForceItemPlayer alice = player(ALICE);
@@ -73,10 +66,7 @@ class PlayerStatsWriteTest {
         verify(statistics, never()).updateSolo(any(), any());
     }
 
-    /**
-     * An odd player count leaves someone alone in a team. They have no member row to write to, and
-     * must not silently fall through to solo stats — a team game never touches the solo table.
-     */
+    /** An odd player count leaves someone alone in a team; they must not fall through to solo stats. */
     @Test
     void aOnePersonTeamWritesNothing() {
         ForceItemPlayer lonely = player(ALICE);
@@ -88,11 +78,7 @@ class PlayerStatsWriteTest {
         verifyNoInteractions(statistics);
     }
 
-    /**
-     * Someone who connected after the round began has no roster entry, and nothing to attribute.
-     * Falling through to a solo write is how a spectator who wandered over an antimatter teleporter
-     * pad ends up on the stats page owning exactly one teleporter use and nothing else.
-     */
+    /** Falling through to a solo write puts a mid-round joiner on the stats page with one stray teleporter use. */
     @Test
     void aPlayerWithNoRosterEntryWritesNothing() {
         record(null);
@@ -100,10 +86,7 @@ class PlayerStatsWriteTest {
         verifyNoInteractions(statistics);
     }
 
-    /**
-     * The other shape of spectator: someone who took the lobby's spectate toggle keeps their roster
-     * entry, so the null check above never sees them and the flag is what has to stop the write.
-     */
+    /** A lobby spectator keeps their roster entry, so the null check never sees them and the flag must stop the write. */
     @Test
     void aSpectatorWritesNothing() {
         ForceItemPlayer spectator = player(ALICE);
@@ -114,7 +97,6 @@ class PlayerStatsWriteTest {
         verifyNoInteractions(statistics);
     }
 
-    /** A spectator on a team is still a spectator — the team branch must not rescue the write. */
     @Test
     void aSpectatorInATeamWritesNothing() {
         ForceItemPlayer spectator = player(ALICE);
@@ -129,7 +111,6 @@ class PlayerStatsWriteTest {
         verifyNoInteractions(statistics);
     }
 
-    /** Only the branch that runs builds its payload; the other supplier is never invoked. */
     @Test
     void theUnusedPayloadIsNeverBuilt() {
         boolean[] memberBuilt = {false};

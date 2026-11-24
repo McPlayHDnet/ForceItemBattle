@@ -12,20 +12,8 @@ import org.bukkit.Material;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * The {@link ScoreOwner} mutators, and the property the collapsed loops in {@code Gamemanager}
- * depend on.
- *
- * <p>Both implementations get the same assertions, because "a team and a solo player are
- * interchangeable as the thing that scores" is the whole claim the interface makes. Anything that
- * held for one and not the other would mean the branch is still there, just hidden.
- *
- * <p>The double-application tests are not hypothetical. Before these methods existed, the team half
- * of {@code advanceMaterials} ran once per member, so a two-player team advanced twice on a single
- * find; and the team half of {@code initializeMaterials} drew a fresh material pair per member and
- * let the last win. Both are pinned here as owner-level behaviour so the loops above cannot quietly
- * reintroduce them.
- */
+// Both implementations get the same assertions: a team and a solo player must be interchangeable as the thing that scores.
+// The double-application tests pin that advancing or initialising per member rather than per owner applies twice.
 class ScoreOwnerTest {
 
     private static final Material FIRST = Material.DIRT;
@@ -37,7 +25,6 @@ class ScoreOwnerTest {
         return new ForceItemPlayer(Players.mockPlayer(name), FIRST, 3, 7);
     }
 
-    /** A solo player's own score, reached the way every caller now reaches it. */
     private static ScoreOwner solo() {
         return player("a").scoreOwner();
     }
@@ -119,7 +106,6 @@ class ScoreOwnerTest {
     @Nested
     class AssignMaterials {
 
-        /** A skip is not a find, so it must not restart the clock or touch the score. */
         @Test
         void replacesThePairAndLeavesTheScoreAndClockAlone() {
             bothImplementations(owner -> {
@@ -151,10 +137,7 @@ class ScoreOwnerTest {
         }
     }
 
-    /**
-     * What {@code Gamemanager.activeScoreOwners()} relies on: a roster hands out one entry per
-     * player, and de-duplicating by owner is what turns that back into one entry per team.
-     */
+    /** {@code Gamemanager.activeScoreOwners()} de-duplicates per-player roster entries by owner into one per team. */
     @Nested
     class Deduplication {
 
@@ -189,16 +172,7 @@ class ScoreOwnerTest {
         }
     }
 
-    /**
-     * The back-to-back streak, which moved here from two plain fields — one per player and one per
-     * team, bumped and reset by hand-mirrored paths that had already drifted. The bump raised the
-     * finder plus whichever teammate held the item; the reset zeroed every member. With one holder
-     * that disagreement is unrepresentable, which is the whole reason the field moved.
-     *
-     * <p>It was invisible because in a team game nothing read the per-player value:
-     * {@code recordBackToBackPeak} sends the team's streak to both member rows and ignores the
-     * player's, and the odds read the team's too. Five dead writes per find.
-     */
+    /** One holder for the streak, so a team's bump and reset cannot touch different sets of players. */
     @Nested
     class BackToBackStreak {
 
@@ -229,7 +203,6 @@ class ScoreOwnerTest {
             });
         }
 
-        /** Both members read the team's chain, because there is only one chain to read. */
         @Test
         void everyMemberOfATeamSeesTheSameChain() {
             ForceItemPlayer alice = player("a");
@@ -245,10 +218,6 @@ class ScoreOwnerTest {
                     "a teammate who was not the finder is on the same chain");
         }
 
-        /**
-         * The asymmetry, from the side that used to break: a reset by one member ends it for both,
-         * and a bump by one extends it for both. Previously these touched different sets of players.
-         */
         @Test
         void aResetByEitherMemberEndsItForBoth() {
             ForceItemPlayer alice = player("a");
@@ -264,7 +233,6 @@ class ScoreOwnerTest {
             assertEquals(0, bob.backToBackStreak());
         }
 
-        /** A solo player's chain is their own, and their neighbour's is not affected. */
         @Test
         void soloChainsAreIndependent() {
             ForceItemPlayer alice = player("a");

@@ -18,18 +18,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/**
- * The draw itself: which item a player is actually handed.
- *
- * <p>{@code ItemPoolTest} covers what the pool <em>contains</em> as the round unlocks and the
- * settings change. This covers the step after it — that every material handed out comes from that
- * pool. A break here is the worst kind the game has: a player is given an item the settings or the
- * schedule say cannot be obtained yet, and the only way out is a joker.
- *
- * <p>Both rolls are exercised. The seeded one is what run mode draws from, and it filters exactly
- * like the ordinary one; its seed is generated per boot, so what is testable is not reproducibility
- * across servers but that it never escapes the pool.
- */
+/** A material handed out from outside the pool is a force item the player cannot obtain; the only way out is a joker. */
 class ItemRollTest {
 
     private static final int DRAWS = 300;
@@ -58,7 +47,6 @@ class ItemRollTest {
         when(this.settings.isSettingEnabled(setting)).thenReturn(enabled);
     }
 
-    /** Puts the clock {@code elapsedMinutes} into a round of {@code durationMinutes}. */
     private void clock(int durationMinutes, int elapsedMinutes) {
         this.items.configureUnlockSchedule(durationMinutes);
         this.clock.startRound(durationMinutes * 60);
@@ -87,10 +75,6 @@ class ItemRollTest {
         }
     }
 
-    /**
-     * At the start of a round only the EARLY pool is open, so nothing later may be drawn. Handing
-     * out a LATE item in the first minute is unobtainable-by-construction.
-     */
     @Test
     void nothingFromAClosedPoolIsEverDrawn() {
         clock(60, 0);
@@ -106,10 +90,6 @@ class ItemRollTest {
         }
     }
 
-    /**
-     * A setting that removes items has to remove them from the draw too, not just from the listing.
-     * With HARD off the nether is unreachable, so a nether item cannot be handed out.
-     */
     @Test
     void aDisabledSettingRemovesItemsFromTheDrawAndNotJustTheListing() {
         allow(GameSetting.HARD, false);
@@ -124,11 +104,7 @@ class ItemRollTest {
         }
     }
 
-    /**
-     * The rule that keeps "collect everything" completable: EXTREME items are registered and can be
-     * drawn as force items, but are excluded from the collection catalogue, because requiring them
-     * would make the collection achievement effectively unwinnable.
-     */
+    /** EXTREME items can be drawn but are excluded from the catalogue, or the collection achievement would be unwinnable. */
     @Test
     void theCollectionCatalogueExcludesExtremeItems() {
         Set<Material> collectable = this.items.getCollectableItems();
@@ -151,7 +127,6 @@ class ItemRollTest {
                 "the catalogue is every registered item minus exactly the EXTREME ones");
     }
 
-    /** Every registered material belongs to exactly one pool, or the schedule cannot place it. */
     @Test
     void everyRegisteredItemHasAState() {
         for (Material material : this.items.getAllItems()) {

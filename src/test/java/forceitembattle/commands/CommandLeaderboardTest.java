@@ -33,15 +33,8 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /top}: which board is asked for, and what an unrecognised word does.
- *
- * <p>Four scopes over three service calls, dispatched by two whitelists. A bare {@code /top}
- * defaults {@code args[0]} <em>before</em> the whitelist check, which is load-bearing: the refusal it
- * would otherwise reach reads {@code args[0]}, so a defaulting mistake is an
- * {@code ArrayIndexOutOfBoundsException} on the command's commonest form. Scope and category are
- * separate whitelists with separate refusals, and {@code achievements} takes no category at all.
- */
+// A bare /top defaults args[0] before the whitelist check; the refusal reads args[0], so getting this wrong throws.
+// Scope and category are separate whitelists, and achievements takes no category.
 class CommandLeaderboardTest {
 
     private ServerMock server;
@@ -120,11 +113,6 @@ class CommandLeaderboardTest {
     @Nested
     class Defaults {
 
-        /**
-         * A bare {@code /top} is the common case and the one the argument handling is riskiest
-         * on: the scope is defaulted before the whitelist runs, and the whitelist's refusal
-         * reads {@code args[0]}.
-         */
         @Test
         void aBareTopIsTheSoloHighestScoreBoard() {
             PlayerMock player = join("Understudy1");
@@ -183,7 +171,6 @@ class CommandLeaderboardTest {
             verify(statistics).soloLeaderboard(any(), anyInt(), any(), any());
         }
 
-        /** "teams" is the across-all-partners board, not the per-pair one. */
         @Test
         void teamsReadsTheCombinedBoardAndNotTheDuoOne() {
             PlayerMock player = join("Understudy1");
@@ -206,7 +193,6 @@ class CommandLeaderboardTest {
             verify(statistics, never()).combinedTeamLeaderboard(any(), anyInt(), any(), any());
         }
 
-        /** Achievements is the one scope served by a different client entirely. */
         @Test
         void achievementsReadsTheAchievementServiceInstead() {
             PlayerMock player = join("Understudy1");
@@ -218,10 +204,7 @@ class CommandLeaderboardTest {
             verifyNoInteractions(statistics);
         }
 
-        /**
-         * And it returns before the category whitelist, so a second word is ignored rather than
-         * refused: the one place the two whitelists do not both apply.
-         */
+        /** Returns before the category whitelist, so a second word is ignored rather than refused. */
         @Test
         void achievementsIgnoresACategoryRatherThanRefusingIt() {
             PlayerMock player = join("Understudy1");
@@ -261,7 +244,6 @@ class CommandLeaderboardTest {
             verifyNoInteractions(statistics);
         }
 
-        /** The two lists are separate: a scope is not a category, and vice versa. */
         @Test
         void aScopeNameIsNotAcceptedAsACategory() {
             PlayerMock player = join("Understudy1");
@@ -349,7 +331,6 @@ class CommandLeaderboardTest {
             assertTrue(said.contains("100"), said);
         }
 
-        /** The duo board is the only one whose row carries two players. */
         @Test
         void aDuoRowNamesBothHalvesOfThePair() {
             PlayerMock player = join("Understudy1");
@@ -365,10 +346,7 @@ class CommandLeaderboardTest {
             assertTrue(said.contains("42"), said);
         }
 
-        /**
-         * A row the service knows only by uuid still renders. The guard exists so one nameless
-         * entry cannot take down the whole board.
-         */
+        /** Guards against one nameless entry taking down the whole board. */
         @Test
         void aRowWithoutANameFallsBackToTheUuid() {
             PlayerMock player = join("Understudy1");
@@ -404,7 +382,6 @@ class CommandLeaderboardTest {
             assertTrue(said.contains("No entries yet"), said);
         }
 
-        /** Only distance carries a unit. */
         @Test
         void onlyBlocksTravelledIsSuffixed() {
             PlayerMock travelled = join("Understudy1");
@@ -440,7 +417,6 @@ class CommandLeaderboardTest {
             assertTrue(offered.contains("blocks_travelled"), offered.toString());
         }
 
-        /** Completion mirrors the dispatch: achievements takes no category, so offers none. */
         @Test
         void achievementsOffersNoCategory() {
             PlayerMock player = join("Understudy1");

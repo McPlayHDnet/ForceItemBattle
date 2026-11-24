@@ -29,14 +29,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /vote} and {@code /voteskip}: casting, starting, and who may cancel.
- *
- * <p>{@code /vote cancel} is one of the three surviving subcommand gates — it hangs off
- * {@code args[0]}, which a declared precondition cannot reach, so it uses
- * {@code requireOp(Player, Runnable)} at the dispatch site. That form was chosen because the
- * boolean it replaced is what inverted {@code /skip}; these pin that it gates the right way round.
- */
+/** {@code /vote cancel} gates off {@code args[0]} via {@code requireOp(Player, Runnable)}; pinned that it gates the right way round. */
 class CommandVoteTest {
 
     private ServerMock server;
@@ -160,7 +153,6 @@ class CommandVoteTest {
             verify(voteSkip).cancelVote();
         }
 
-        /** The gate must not be the way round that broke {@code /skip}. */
         @Test
         void aNonOpCannotCancel() {
             PlayerMock player = onRoster("Understudy1", 1);
@@ -222,7 +214,7 @@ class CommandVoteTest {
             verify(voteSkip, never()).startVoting(any());
         }
 
-        /** A mid-round joiner holds no entry, and would have NPE'd inside startVoting. */
+        /** A mid-round joiner holds no entry, and would NPE inside startVoting. */
         @Test
         void someoneNotInTheRoundCannotStartOne() {
             PlayerMock player = server.addPlayer("Latecomer");

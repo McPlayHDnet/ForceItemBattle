@@ -16,12 +16,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * Whether an item that passed through someone's hands is a find.
- *
- * <p>Real {@link ItemStack}s, so the backpack carve-out runs against the same persistent data the
- * game writes rather than a stub that agrees with itself.
- */
+/** Real ItemStacks, so the backpack carve-out runs against the persistent data the game writes. */
 class FindDetectionTest {
 
     private ServerMock server;
@@ -43,14 +38,13 @@ class FindDetectionTest {
         MockBukkit.unmock();
     }
 
-    /** A player on the roster, hunting {@code hunting}. */
     private PlayerMock join(String name, Material hunting) {
         PlayerMock player = this.server.addPlayer(name);
         this.roster.add(player.getUniqueId(), new ForceItemPlayer(player, hunting, 0, 0));
         return player;
     }
 
-    /** Somebody connected but never added to the roster: they joined after it froze. */
+    /** Connected but never added to the roster: they joined after it froze. */
     private PlayerMock lateJoiner(String name) {
         return this.server.addPlayer(name);
     }
@@ -77,7 +71,7 @@ class FindDetectionTest {
             assertFalse(detects(alice, new ItemStack(Material.DIRT)));
         }
 
-        /** Every one of the eight events permits a null stack — an empty-handed right-click, say. */
+        /** Every one of the eight events permits a null stack. */
         @Test
         void nothingInHandIsNotAFind() {
             PlayerMock alice = join("Understudy1", Material.DIAMOND);
@@ -85,10 +79,7 @@ class FindDetectionTest {
             assertFalse(detects(alice, null));
         }
 
-        /**
-         * The backpack is a bundle. Without the carve-out, a round whose force item is a bundle is
-         * completed by opening the one every player is handed at the start.
-         */
+        /** Without the carve-out, a bundle force item is completed by opening the backpack every player is handed. */
         @Test
         void theBackpackIsNeverAFindEvenWhenItMatches() {
             PlayerMock alice = join("Understudy1", Material.BUNDLE);
@@ -98,7 +89,6 @@ class FindDetectionTest {
             assertFalse(detects(alice, backpack));
         }
 
-        /** An ordinary bundle of the same material still counts — only the marked one is excluded. */
         @Test
         void aPlainBundleOfTheSameTypeStillCounts() {
             PlayerMock alice = join("Understudy1", Material.BUNDLE);
@@ -106,7 +96,6 @@ class FindDetectionTest {
             assertTrue(detects(alice, new ItemStack(Material.BUNDLE)));
         }
 
-        /** The finder handed back is the one whose item it was, not merely someone playing. */
         @Test
         void theFinderIsTheOneHuntingIt() {
             PlayerMock alice = join("Understudy1", Material.DIAMOND);
@@ -121,11 +110,7 @@ class FindDetectionTest {
     @DisplayName("who is playing")
     class WhoIsPlaying {
 
-        /**
-         * <b>The behaviour this module changed.</b> The copies asked {@code roster.get}, which
-         * returns a spectator's entry — and a spectator keeps the force item they were hunting when
-         * they stopped playing, so they went on scoring by picking things up.
-         */
+        /** Must ask {@code participant()}, not {@code roster.get}: a spectator keeps their last force item and would keep scoring. */
         @Test
         void aSpectatorScoresNothing() {
             PlayerMock alice = join("Understudy1", Material.DIAMOND);
@@ -134,7 +119,6 @@ class FindDetectionTest {
             assertFalse(detects(alice, new ItemStack(Material.DIAMOND)));
         }
 
-        /** Someone who connected after the roster froze has no item to match against. */
         @Test
         void aMidRoundJoinerScoresNothing() {
             PlayerMock stranger = lateJoiner("Understudy2");
@@ -155,7 +139,6 @@ class FindDetectionTest {
             assertFalse(detects(alice, new ItemStack(Material.DIAMOND)));
         }
 
-        /** A pause stops play, so a find during one does not count. */
         @Test
         void nothingIsFoundWhilePaused() {
             PlayerMock alice = join("Understudy1", Material.DIAMOND);
@@ -172,10 +155,7 @@ class FindDetectionTest {
             assertFalse(detects(alice, new ItemStack(Material.DIAMOND)));
         }
 
-        /**
-         * The countdown is not play. Force items are already assigned by then, so without this gate
-         * the round could be scored before it starts.
-         */
+        /** Force items are already assigned during the countdown, so without this gate the round could be scored before it starts. */
         @Test
         void nothingIsFoundDuringTheCountdown() {
             PlayerMock alice = join("Understudy1", Material.DIAMOND);
@@ -185,7 +165,6 @@ class FindDetectionTest {
         }
     }
 
-    /** A team's item is the team's, so either member finding it is a find for the owner. */
     @Nested
     @DisplayName("on a team")
     class OnATeam {
@@ -204,7 +183,6 @@ class FindDetectionTest {
             assertTrue(detects(bob, new ItemStack(Material.DIAMOND)));
         }
 
-        /** And their own plain material is not it — the team's item is what is hunted. */
         @Test
         void theirOwnItemIsNotTheTeamsItem() {
             PlayerMock alice = join("Understudy1", Material.DIRT);

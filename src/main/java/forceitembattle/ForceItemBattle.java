@@ -258,8 +258,7 @@ public final class ForceItemBattle extends JavaPlugin {
         this.backpackManager = register(new BackpackManager(this.settings, this.roster));
         this.locatorManager = register(new LocatorManager(this.positionManager));
 
-        // Who is hunting what. Depends on the roster and the pool and nothing else, so it is built
-        // early and five of its callers stop needing the round orchestrator entirely.
+        // Depends only on the roster and the pool, so it is built early.
         this.forceItemAssignment = new ForceItemAssignment(this.roster, this.itemDifficultiesManager);
 
         // Cycle: the match-history and catalogue clients read managers that are built out of this one.
@@ -279,7 +278,6 @@ public final class ForceItemBattle extends JavaPlugin {
                 this.wanderingTraderManager, this.itemDifficultiesManager));
         this.teamManager = register(new TeamsManager(this, this.roster, this.scoreboardManager));
 
-        // The world's timer lookup is late-bound: the timer needs the game manager, which needs this.
         this.achievementManager = register(new AchievementManager(this.roster, this.roundPhase,
                 this.settings, this.collectionManager,
                 new AchievementStorage(new ServiceAchievementSink(this, this.fibService)),

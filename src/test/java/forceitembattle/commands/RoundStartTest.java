@@ -11,7 +11,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** {@link RoundStart}: what a round is going to be, before anything is written. */
 class RoundStartTest {
 
     private static GamePreset preset(int countdown, int jokers) {
@@ -67,11 +66,7 @@ class RoundStartTest {
             assertEquals(5, plan.jokers());
         }
 
-        /**
-         * The cap catches a typo on a command line. A preset is written once by an operator and
-         * reused, and has always been exempt — worth pinning, because the exemption is a single
-         * {@code gamePreset == null} that reads like an oversight.
-         */
+        /** Presets are exempt from the joker cap on purpose; the exemption is a {@code gamePreset == null} that reads like an oversight. */
         @Test
         void isNotSubjectToTheJokerCap() {
             RoundStart start = RoundStart.fromPreset(preset(30, RoundStart.MAX_JOKERS + 100), false, 1);
@@ -109,7 +104,6 @@ class RoundStartTest {
             assertEquals(4, RoundStart.MIN_PLAYERS_FOR_TEAMS);
         }
 
-        /** A preset round answers the head-count the same way; the rule is not the command's. */
         @Test
         void aPresetRoundIsHeldToTheSameHeadCount() {
             assertEquals(RoundStart.Teams.TOO_FEW_PLAYERS,
@@ -118,11 +112,7 @@ class RoundStartTest {
                     planned(RoundStart.fromPreset(preset(30, 3), true, 4)).teams());
         }
 
-        /**
-         * A refusal is decided before teams are, so nothing is touched on the way out. This is the
-         * ordering the command relied on implicitly by returning early, and it is now a property of
-         * the rule rather than of where the {@code return} happened to sit.
-         */
+        /** A refusal is decided before teams, so nothing is touched on the way out. */
         @Test
         void aRefusedRoundDecidesNothingAboutTeams() {
             assertInstanceOf(RoundStart.Refused.class,

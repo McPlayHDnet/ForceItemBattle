@@ -55,8 +55,8 @@ public class FoundItemResolver implements Manager {
 
         this.assignment.advanceFor(finder, context.runMode());
 
-        // The odds it computes belong to the find it schedules, not this one; passing them to score() is
-        // how each item ended up wearing the previous item's rarity.
+        // The odds it computes belong to the find it schedules, not this one; passed to score() they
+        // would tag each item with the previous item's rarity.
         this.backToBackManager.handleAfterFind(finder, context);
 
         if (outcome.scores()) {

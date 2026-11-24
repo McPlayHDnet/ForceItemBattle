@@ -31,13 +31,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /forceitem}: hand yourself a chosen item, and optionally queue the ones after it.
- *
- * <p>Three rules: validate the whole row before applying any of it, or a refusal leaves the round
- * half-rewritten; the row splits first / second / queued-from-third; and the queue is cleared first,
- * so a second call replaces the row rather than appending to one still draining.
- */
+// Validate the whole row before applying any; the queue is cleared first so a second call replaces the row.
 class CommandForceItemTest {
 
     private ServerMock server;
@@ -52,8 +46,7 @@ class CommandForceItemTest {
 
         this.roundPhase = new RoundPhase();
         this.roster = new Roster();
-        // A real assignment module over a stubbed pool. The forced row is its private state now,
-        // so these tests ask what the owner ends up hunting rather than reading a leaked deque.
+        // The forced row is ForceItemAssignment's private state, so these assert what the owner ends up hunting.
         ItemDifficultiesManager items = mock(ItemDifficultiesManager.class);
         when(items.generateRandomMaterial()).thenReturn(Material.BEDROCK);
         this.assignment = new ForceItemAssignment(this.roster, items);
@@ -70,7 +63,6 @@ class CommandForceItemTest {
         MockBukkit.unmock();
     }
 
-    /** An op on the roster, hunting {@link Material#DIRT}. */
     private ForceItemPlayer joinPlaying(String name) {
         PlayerMock player = this.server.addPlayer(name);
         player.setOp(true);
@@ -87,13 +79,7 @@ class CommandForceItemTest {
         this.command.onCommand(player, null, "forceitem", args);
     }
 
-    /**
-     * The next two items drawn for this owner, observed the way the game observes them — by advancing
-     * — because the forced row is private to {@link ForceItemAssignment}.
-     *
-     * <p>{@code activeNextMaterial()}: {@code advance} shifts next into current, so the freshly drawn
-     * item is always in the queued slot, and the plain family would read untouched per-player fields.
-     */
+    /** Observed by advancing, because the forced row is private to {@link ForceItemAssignment}. */
     private List<Material> nextTwoItems(ForceItemPlayer entry) {
         List<Material> drawn = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
@@ -103,7 +89,6 @@ class CommandForceItemTest {
         return drawn;
     }
 
-    /** Asserts nothing is queued behind this owner, so the next draw comes from the pool. */
     private void assertQueueDrainsTo(ForceItemPlayer entry, Material expected, String because) {
         this.assignment.advanceFor(entry, false);
         assertEquals(expected, entry.activeNextMaterial(), because);
@@ -121,7 +106,6 @@ class CommandForceItemTest {
             assertEquals(Material.DIAMOND, entry.activeMaterial());
         }
 
-        /** With no second argument the round generates the next one as it normally would. */
         @Test
         void theItemAfterItIsGeneratedNormally() {
             ForceItemPlayer entry = joinPlaying("Admin");
@@ -162,7 +146,6 @@ class CommandForceItemTest {
     @Nested
     class AWholeRow {
 
-        /** Two arguments fill both slots and leave the queue empty. */
         @Test
         void theSecondArgumentIsTheItemAfterIt() {
             ForceItemPlayer entry = joinPlaying("Admin");
@@ -175,7 +158,6 @@ class CommandForceItemTest {
                     "two items fill both slots, so nothing is left over to queue");
         }
 
-        /** From the third argument on, the row is queued in order. */
         @Test
         void everythingFromTheThirdIsQueuedInOrder() {
             ForceItemPlayer entry = joinPlaying("Admin");
@@ -187,7 +169,6 @@ class CommandForceItemTest {
             assertEquals(List.of(Material.GOLD_INGOT, Material.IRON_INGOT), nextTwoItems(entry));
         }
 
-        /** A second call replaces the row rather than appending to what is still draining. */
         @Test
         void aSecondCallClearsTheQueueFirst() {
             ForceItemPlayer entry = joinPlaying("Admin");
@@ -235,7 +216,6 @@ class CommandForceItemTest {
             assertEquals(Material.DIRT, entry.activeMaterial());
         }
 
-        /** A block that cannot be held is not an item, so it cannot be a force item either. */
         @Test
         void somethingThatIsNotAnObtainableItemIsRefused() {
             ForceItemPlayer entry = joinPlaying("Admin");
@@ -246,15 +226,10 @@ class CommandForceItemTest {
             assertEquals(Material.DIRT, entry.activeMaterial());
         }
 
-        /**
-         * The reason the whole row is parsed up front: one bad argument must not leave a partly
-         * applied row behind.
-         */
         @Test
         void oneBadArgumentAppliesNoneOfTheRow() {
             ForceItemPlayer entry = joinPlaying("Admin");
-            // An earlier row, so there is something to disturb: current DIAMOND, next EMERALD,
-            // STONE queued behind them.
+            // An earlier row to disturb: current DIAMOND, next EMERALD, STONE queued.
             run(mockOf(entry), "diamond", "emerald", "stone");
             screenOf(mockOf(entry));
 
@@ -289,7 +264,6 @@ class CommandForceItemTest {
             assertEquals(Material.DIRT, entry.activeMaterial());
         }
 
-        /** The reworded PARTICIPANT refusal, which is what a spectating op gets. */
         @Test
         void aSpectatorIsToldTheyAreNotAnActivePlayer() {
             ForceItemPlayer entry = joinPlaying("Admin");
@@ -336,11 +310,7 @@ class CommandForceItemTest {
             assertEquals(List.of("emerald_block"), offered);
         }
 
-        /**
-         * The completion offers only what the command would accept. {@code water} is a block, not
-         * an obtainable item, so it is not offered even though the prefix matches it exactly —
-         * {@code water_bucket}, which is an item, still is.
-         */
+        /** {@code water} is a block, not an obtainable item, so it is not offered; {@code water_bucket} still is. */
         @Test
         void nothingUnobtainableIsOffered() {
             ForceItemPlayer entry = joinPlaying("Admin");

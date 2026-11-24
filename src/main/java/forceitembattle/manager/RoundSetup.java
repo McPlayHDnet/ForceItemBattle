@@ -36,7 +36,7 @@ public final class RoundSetup {
 
     /**
      * Zero during the countdown for a team member, because the pool split overwrites it moments later.
-     * Run mode suppresses the button for a solo player but not a team, as it always has.
+     * Run mode suppresses the button for a solo player but not a team.
      */
     public static int jokersOnHotbar(ForceItemPlayer player, GameContext context,
                                      int roundJokers, boolean duringCountdown) {

@@ -18,12 +18,7 @@ import org.mockbukkit.mockbukkit.entity.MannequinMock;
 import org.mockbukkit.mockbukkit.entity.TextDisplayMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
-/**
- * A world whose displays remember their billboard and whose mannequins remember their skin.
- * MockBukkit's {@code DisplayMock} throws on {@code setBillboard}, which its extension reports as a
- * <em>skip</em>, so without this every stage test silently skipped rather than ran; its
- * {@code MannequinMock} throws on {@code setProfile}.
- */
+// MockBukkit's DisplayMock throws on setBillboard (which its extension reports as a silent skip) and MannequinMock on setProfile.
 public final class StageWorldMock extends WorldMock {
 
     private final ServerMock server;
