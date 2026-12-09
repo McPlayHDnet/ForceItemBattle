@@ -45,7 +45,7 @@ paperweight {
 }
 
 dependencies {
-    paperweight.paperDevBundle("26.3.build.+")
+    paperweight.paperDevBundle("26.4.build.+")
     implementation("org.apache.commons:commons-text:1.13.1")
     implementation("de.threeseconds:FIBServiceClient:1.0.3")
 
