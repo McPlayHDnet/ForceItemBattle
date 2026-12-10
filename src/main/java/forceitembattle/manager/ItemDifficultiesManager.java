@@ -372,7 +372,6 @@ public class ItemDifficultiesManager implements Manager {
         File file = new File(this.plugin.getDataFolder(), "unicodeItems.json");
 
         if (!file.exists()) {
-            this.plugin.getLogger().warning("`unicodeItems.json` does not exist, not using custom icons");
             return new HashMap<>();
         }
 

@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
 import org.apache.commons.io.FileUtils;
@@ -41,7 +40,6 @@ public final class WorldReset {
                 world.mkdirs();
                 new File(world, "datapacks").mkdirs();
                 this.copyDatapack(world, "FIB_Worldgen");
-                System.out.println("[FIB] Datapack copied.");
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -50,25 +48,19 @@ public final class WorldReset {
         Bukkit.restart();
     }
 
-    private void copyDatapack(File world, String datapackName) {
-        try {
-            Path sourceDirectory = Paths.get(this.dataFolder + "/" + datapackName + ".zip");
-            Path destinationDirectory = Paths.get(world + "/datapacks/" + datapackName + ".zip");
-
-            Files.walk(sourceDirectory)
-                    .forEach(source -> {
-                        try {
-                            Path destination = destinationDirectory.resolve(sourceDirectory.relativize(source));
-                            Files.copy(source, destination, StandardCopyOption.REPLACE_EXISTING);
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                        }
-                    });
-
-            System.out.println("Directory copied successfully.");
-        } catch (IOException e) {
-            e.printStackTrace();
+    private void copyDatapack(File world, String datapackName) throws IOException {
+        Path source = this.dataFolder.toPath().resolve(datapackName + ".zip");
+        if (!Files.isRegularFile(source)) {
+            System.out.println("[FIB] " + source + " not found, so the new world has no custom structures.");
+            return;
         }
+
+        Files.copy(
+                source,
+                world.toPath().resolve("datapacks").resolve(datapackName + ".zip"),
+                StandardCopyOption.REPLACE_EXISTING
+        );
+        System.out.println("[FIB] Datapack copied.");
     }
 
     /** Rewrites the {@code level-seed} line in place, appending it when the file has none. */

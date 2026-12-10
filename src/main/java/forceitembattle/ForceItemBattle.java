@@ -100,6 +100,7 @@ import forceitembattle.settings.GameSetting;
 import forceitembattle.settings.GameSettings;
 import forceitembattle.util.Scheduler;
 import forceitembattle.util.SeedPool;
+import forceitembattle.util.SetupCheck;
 import forceitembattle.util.WorldReset;
 import java.util.ArrayList;
 import java.util.List;
@@ -361,6 +362,9 @@ public final class ForceItemBattle extends JavaPlugin {
 
             forceloadChunksAround(world.getSpawnLocation(), 2);
         }), 0L);
+
+        // A tick later: this plugin enables before the worlds and their datapacks are loaded.
+        Scheduler.runSync(() -> SetupCheck.report(this));
     }
 
     private static void forceloadChunksAround(Location center, int radiusChunks) {
