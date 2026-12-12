@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "forceitembattle"
-version = "26.12.1" // year.month.update
+version = "2026.12.1" // full year.month.update: "26.x" would read as a Minecraft version
 description = "ForceItemBattle for McPlayHD.net"
 
 java {
