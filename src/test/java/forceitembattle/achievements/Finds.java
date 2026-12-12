@@ -12,14 +12,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-/**
- * Fixtures for the achievement handler tests.
- *
- * <p>{@link ItemStack} appears here and that is deliberate: {@code new ItemStack(...)} is the
- * headless wall that {@code HeadlessBoundaryTest} pins, but <em>mocking</em> one is fine — only the
- * constructor reaches for the attribute registry. {@link FoundItemEvent} holds a stack rather than
- * a {@code Material}, so a test that wants to drive a find has to go through one.
- */
+/** Mocking an ItemStack is fine headlessly; only its constructor needs the attribute registry. */
 final class Finds {
 
     private Finds() {
@@ -38,12 +31,10 @@ final class Finds {
         return new ForceItemPlayer(mockPlayer(seed), Material.DIRT, 0, 0);
     }
 
-    /** A find of {@code material} that was collected rather than skipped. */
     static FoundItemEvent found(ForceItemPlayer finder, Material material) {
         return event(finder, material, false, false);
     }
 
-    /** A find that was skipped past. */
     static FoundItemEvent skipped(ForceItemPlayer finder, Material material) {
         return event(finder, material, true, false);
     }
@@ -65,10 +56,7 @@ final class Finds {
         return event;
     }
 
-    /**
-     * Records a find against whoever owns this player's score, the way the resolver does before the
-     * achievement listener sees the event.
-     */
+    /** Records a find against this player's score owner, as the resolver does before the achievement listener sees it. */
     static void record(ForceItemPlayer player, Material material, boolean usedSkip) {
         player.recordFoundItem(new ForceItem(
                 material, "1s", System.currentTimeMillis(), new BackToBack(false), usedSkip,

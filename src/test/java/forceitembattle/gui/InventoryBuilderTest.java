@@ -22,14 +22,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@link InventoryBuilder}, which all fourteen menus extend and none of them work around.
- *
- * <p>Two things are pinned here. The <em>holder identity</em>, because {@code GuiListener} routes
- * every click by asking whether the inventory's holder is an {@code InventoryBuilder} — get that
- * wrong and every menu in the plugin stops responding. And the <em>per-slot dispatch</em>, which is
- * how a menu says what a button does.
- */
+/** {@code GuiListener} routes every click by whether the holder is an {@code InventoryBuilder}; break it and every menu stops responding. */
 class InventoryBuilderTest {
 
     private ServerMock server;
@@ -50,7 +43,6 @@ class InventoryBuilderTest {
                 ClickType.LEFT, InventoryAction.PICKUP_ALL);
     }
 
-    /** The property {@code GuiListener} dispatches on. */
     @Test
     void theInventoryHoldsItsBuilder() {
         InventoryBuilder menu = new InventoryBuilder(27);
@@ -90,7 +82,6 @@ class InventoryBuilderTest {
         assertEquals(1, clicks.get());
     }
 
-    /** A slot with no handler is inert — menus leave most of their slots decorative. */
     @Test
     void aClickOnASlotWithNoHandlerDoesNothing() {
         AtomicInteger clicks = new AtomicInteger();

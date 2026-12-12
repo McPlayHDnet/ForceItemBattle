@@ -25,14 +25,7 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.command.ConsoleCommandSenderMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@link CustomCommand}: the rules every command inherits. Who may run a command, and from where, is
- * decided here and nowhere else — a regression unlocks or breaks all of them at once.
- *
- * <p>Commands <em>declare</em> their gates. Checking them by hand once let {@code /skip} invert its
- * {@code if} and run its whole body for non-ops only; {@link DeclaredGates} is the table that catches
- * that.
- */
+/** Who may run a command is decided here for every command, so a regression here unlocks or breaks all of them. */
 class CustomCommandTest {
 
     private ServerMock server;
@@ -47,7 +40,6 @@ class CustomCommandTest {
         MockBukkit.unmock();
     }
 
-    /** Records what reached it, so the test can ask which path ran. */
     private static final class ProbeCommand extends CustomCommand {
 
         private final List<String> ran = new ArrayList<>();
@@ -69,7 +61,6 @@ class CustomCommandTest {
         }
     }
 
-    /** A probe that also accepts the console, the way {@code /start} does. */
     private static final class ConsoleFriendlyCommand extends CustomCommand {
 
         private final List<String> ran = new ArrayList<>();
@@ -115,11 +106,7 @@ class CustomCommandTest {
             assertEquals(List.of("player"), command.ran);
         }
 
-        /**
-         * The console is refused by default. It matters that this is the default rather than the
-         * rule: {@code /start} overrides it deliberately so a server owner — or the round-test
-         * harness over RCON — can start a round with no player online.
-         */
+        /** A default, not a rule: {@code /start} overrides it so the round-test harness can start a round over RCON. */
         @Test
         void theConsoleIsRefusedByDefault() {
             ProbeCommand command = probe(contextWith(GameState.PRE_GAME, new Roster()));
@@ -156,7 +143,6 @@ class CustomCommandTest {
             assertEquals(List.of("player"), command.ran);
         }
 
-        /** The regression that motivated the whole change: the body must not run for a non-op. */
         @Test
         void aNonOpIsRefusedAndTheBodyDoesNotRun() {
             ProbeCommand command = probe(contextWith(GameState.PRE_GAME, new Roster()), OP);
@@ -216,7 +202,6 @@ class CustomCommandTest {
             player.assertSaid("§cTeams are not enabled!");
         }
 
-        /** The console holds no roster entry, so it can never be a participant. */
         @Test
         void participantRefusesTheConsole() {
             ConsoleFriendlyCommand command = new ConsoleFriendlyCommand(PARTICIPANT);
@@ -227,7 +212,6 @@ class CustomCommandTest {
             assertTrue(command.ran.isEmpty(), "a console sender is not playing");
         }
 
-        /** Absent and spectating are one answer: both mean not playing. */
         @Test
         void participantRefusesAPlayerWithNoRosterEntry() {
             ProbeCommand command = probe(contextWith(GameState.MID_GAME, new Roster()), PARTICIPANT);
@@ -243,7 +227,6 @@ class CustomCommandTest {
     @Nested
     class Ordering {
 
-        /** The list is ordered and the first failure is what the sender is told. */
         @Test
         void theFirstFailingGateIsTheOneReported() {
             ProbeCommand command = probe(contextWith(GameState.PRE_GAME, new Roster()), OP, ROUND_RUNNING);
@@ -279,16 +262,7 @@ class CustomCommandTest {
         }
     }
 
-    /**
-     * What every gated command declares, pinned.
-     *
-     * <p>The evaluator above is small and provably right. The risk is the sixteen hand-transcribed
-     * declarations — done on files where one gate was already inverted — so those are compared
-     * against a table rather than reviewed by eye. Same reasoning as {@code CrossRepoContractTest}:
-     * pin the thing that can silently drift.
-     *
-     * <p>A command that loses a gate, gains one, or has them reordered fails here.
-     */
+    /** The sixteen hand-transcribed gate declarations, compared against a table so a lost, added or reordered gate fails. */
     @Nested
     class DeclaredGates {
 
@@ -300,8 +274,7 @@ class CustomCommandTest {
             assertEquals(expected, labelsOf(command), command.getName() + " declares different gates");
         }
 
-        // Only the declaration is under test here, and preconditions() reads no dependency,
-        // so every command is built with nulls rather than a graph of mocks.
+        // preconditions() reads no dependency, so every command is built with nulls.
 
         @Test
         void theAdminCommands() {
@@ -331,18 +304,13 @@ class CustomCommandTest {
             assertGates(new forceitembattle.commands.player.CommandVoteSkip(null, null), "ROUND_RUNNING, setting(RUN)");
         }
 
-        /**
-         * These gate a <em>subcommand</em> off {@code args[0]}, which a command-level declaration
-         * cannot express, so they use {@code requireOp(Player, Runnable)} at the dispatch site.
-         * Two of them have no command-level gate at all; {@code /vote} has both.
-         */
+        /** Subcommand gates hang off {@code args[0]}, so they use {@code requireOp(Player, Runnable)} at the dispatch site. */
         @Test
         void theSubcommandGatedCommands() {
             assertGates(new forceitembattle.commands.player.CommandAchievement(null, null), "");
             assertGates(new forceitembattle.commands.player.CommandStats(null, null), "");
         }
 
-        /** Everything else declares nothing, and that is a statement rather than an omission. */
         @Test
         void theUngatedCommandsDeclareEmpty() {
             assertGates(new forceitembattle.commands.player.CommandInfo(null, null, null, null), "");

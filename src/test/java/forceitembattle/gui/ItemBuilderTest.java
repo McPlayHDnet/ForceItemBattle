@@ -17,13 +17,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 
-/**
- * {@link ItemBuilder}, which builds every item in the plugin — the joker stack, the backpack, the
- * lobby items, every slot of all fourteen menus.
- *
- * <p>Needs MockBukkit: the constructor calls {@code new ItemStack(material)}, which
- * {@code HeadlessBoundaryTest} records as the headless wall.
- */
 class ItemBuilderTest {
 
     @BeforeEach
@@ -62,11 +55,7 @@ class ItemBuilderTest {
         assertEquals("» Joker", plain(stack.getItemMeta().displayName()));
     }
 
-    /**
-     * The rule worth pinning here. Minecraft italicises a custom display name by default, and every
-     * menu in this plugin turns that off — so the builder does it once rather than fourteen menus
-     * remembering. A name that came out italic would look wrong everywhere at once.
-     */
+    /** Minecraft italicises custom names by default; the builder turns that off once for every menu. */
     @Test
     void aDisplayNameIsNotItalic() {
         ItemStack stack = new ItemBuilder(Material.BARRIER)
@@ -90,7 +79,6 @@ class ItemBuilderTest {
         assertEquals(TextDecoration.State.FALSE, lore.get(0).decoration(TextDecoration.ITALIC));
     }
 
-    /** Null is tolerated and changes nothing — menus pass optional text straight through. */
     @Test
     void aNullNameOrLoreIsIgnored() {
         ItemBuilder builder = new ItemBuilder(Material.STONE);
@@ -100,7 +88,6 @@ class ItemBuilderTest {
         assertEquals(Material.STONE, builder.getItemStack().getType());
     }
 
-    /** The legacy path is still used by a few menus, and translates {@code &} to the section sign. */
     @Test
     void theLegacyNameConvertsAmpersandColourCodes() {
         ItemStack stack = new ItemBuilder(Material.STONE)
@@ -130,7 +117,7 @@ class ItemBuilderTest {
         }
     }
 
-    /** Wrapping an existing stack keeps it rather than copying, which the menus rely on. */
+    /** Wrapping keeps the stack rather than copying it, which the menus rely on. */
     @Test
     void anExistingStackIsWrappedNotReplaced() {
         ItemStack original = new ItemStack(Material.EMERALD, 4);

@@ -28,6 +28,16 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build -x test
 
+      - name: Get Name of Artifact
+        run: |
+          ARTIFACT_PATH=$(ls build/libs/*.jar | grep -v '\-dev.jar' | head -n 1)
+          ARTIFACT_NAME=$(basename $ARTIFACT_PATH)
+          echo "artifact_name=${ARTIFACT_NAME}" >> $GITHUB_ENV
+          echo "artifact_path=${ARTIFACT_PATH}" >> $GITHUB_ENV
+          echo "plugin_version=$(basename "$ARTIFACT_PATH" .jar | sed 's/^ForceItemBattle-//')" >> $GITHUB_ENV
+          echo "paper_version=$(jq -r .version paper-version.json)" >> $GITHUB_ENV
+          echo "Found artifact: ${ARTIFACT_NAME} at ${ARTIFACT_PATH}"
+
       - name: Create Release
         id: create_release
         uses: actions/create-release@v1
@@ -36,16 +46,9 @@ jobs:
         with:
           tag_name: v${{ github.run_number }}
           release_name: Release ${{ github.run_number }}
+          body: ForceItemBattle ${{ env.plugin_version }} for Paper ${{ env.paper_version }}.
           draft: false
           prerelease: false
-
-      - name: Get Name of Artifact
-        run: |
-          ARTIFACT_PATH=$(ls build/libs/*.jar | grep -v '\-dev.jar' | head -n 1)
-          ARTIFACT_NAME=$(basename $ARTIFACT_PATH)
-          echo "artifact_name=${ARTIFACT_NAME}" >> $GITHUB_ENV
-          echo "artifact_path=${ARTIFACT_PATH}" >> $GITHUB_ENV
-          echo "Found artifact: ${ARTIFACT_NAME} at ${ARTIFACT_PATHNAME}"
 
       - name: Upload Release Asset
         uses: actions/upload-release-asset@v1

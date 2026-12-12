@@ -31,22 +31,8 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /reset}: kick everyone and restart on a new world.
- *
- * <p>The invariant this exists for is the one the command's own comment states: <b>the seed is
- * resolved before anybody is kicked</b>. Every refusal path — no seed pool, an unknown biome, a
- * pool that throws — has to leave the server exactly as it found it, because the alternative is a
- * room full of kicked players and no reset scheduled. That state is unrecoverable by anything short
- * of restarting the server by hand, and it is one moved statement away.
- *
- * <p>So each refusal is asserted three ways over: the player is told, nobody was kicked, and no
- * reset was scheduled.
- *
- * <p>{@code scheduleReset} itself is not exercised. It registers a JVM shutdown hook, deletes the
- * world directory and calls {@code Bukkit.restart()}; {@link WorldReset} is a mock here, so what is pinned
- * is the decision to call it and the seed handed over — the part this command owns.
- */
+// The seed is resolved before anybody is kicked: every refusal must leave nobody kicked and no reset scheduled.
+// WorldReset is a mock; what is pinned is the decision to call it and the seed handed over.
 class CommandResetTest {
 
     private ServerMock server;
@@ -54,10 +40,9 @@ class CommandResetTest {
     private SeedPool seedPool;
     private CommandReset command;
 
-    /** Every player this test joined, so "was anyone kicked" survives them going offline. */
+    /** Kept so "was anyone kicked" survives them going offline. */
     private final List<PlayerMock> joined = new ArrayList<>();
 
-    /** Kick screens, in plain text. The command's only outward effect besides the reset itself. */
     private final List<String> kickScreens = new ArrayList<>();
 
     @BeforeEach
@@ -79,15 +64,8 @@ class CommandResetTest {
         MockBukkit.unmock();
     }
 
-    /**
-     * Public so Bukkit's reflective dispatch can see the handler.
-     *
-     * <p>It reads {@code leaveMessage()}, not {@code reason()}. MockBukkit's {@code kick(Component)}
-     * builds its {@code PlayerKickEvent} with the two components the other way round — a literal
-     * "Plugin" lands in the reason and the component the caller passed lands in the leave message.
-     * On a real server the two are the other way round. This is asserting what the command handed
-     * to {@code kick}, so it follows MockBukkit's slot rather than the name.
-     */
+    // Public so Bukkit's reflective dispatch can see the handler. Reads leaveMessage(), not reason(): MockBukkit's
+    // kick(Component) swaps the two relative to a real server.
     public class KickRecorder implements Listener {
         @EventHandler
         public void onKick(PlayerKickEvent event) {
@@ -111,7 +89,6 @@ class CommandResetTest {
         this.command.onCommand(player, null, "reset", args);
     }
 
-    /** A working pool holding one group. */
     private void poolWith(String group, long seed) {
         when(this.seedPool.isAvailable()).thenReturn(true);
         when(this.seedPool.has(group)).thenReturn(true);
@@ -123,7 +100,6 @@ class CommandResetTest {
         }
     }
 
-    /** Nobody kicked, nothing scheduled: what every refusal must leave behind. */
     private void assertServerUntouched() {
         verify(this.worldReset, never()).scheduleReset(any());
         assertTrue(this.kickScreens.isEmpty(),
@@ -165,7 +141,6 @@ class CommandResetTest {
             assertTrue(kickScreens.get(0).contains("The world is being reset"), kickScreens.toString());
         }
 
-        /** The seed pool is not even consulted when no biome was asked for. */
         @Test
         void theSeedPoolIsNotConsulted() {
             PlayerMock admin = joinOp("Admin");
@@ -208,7 +183,6 @@ class CommandResetTest {
             verify(worldReset).scheduleReset(eq(4242L));
         }
 
-        /** The kick screen names the biome, prettified, so players know what they are rejoining. */
         @Test
         void theKickScreenNamesThePrettifiedBiome() {
             PlayerMock admin = joinOp("Admin");
@@ -220,7 +194,6 @@ class CommandResetTest {
         }
     }
 
-    /** The half that matters: each of these must abort before the kick loop. */
     @Nested
     class Refusals {
 
@@ -277,7 +250,6 @@ class CommandResetTest {
             assertServerUntouched();
         }
 
-        /** The gate is declared, not hand-rolled: a non-op never reaches the body. */
         @Test
         void aNonOpIsRefusedByTheDeclaredPrecondition() {
             PlayerMock player = join("Understudy1");
@@ -328,7 +300,6 @@ class CommandResetTest {
             assertTrue(command.onTabComplete(admin, "reset", new String[]{""}).isEmpty());
         }
 
-        /** {@code /reset} takes one argument, so there is nothing to complete after it. */
         @Test
         void thereIsNothingToCompleteAfterTheBiome() {
             PlayerMock admin = joinOp("Admin");

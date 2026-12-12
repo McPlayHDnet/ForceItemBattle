@@ -14,14 +14,6 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 
-/**
- * The second adapter, and the reason the seam is real rather than hypothetical.
- *
- * <p>Everything an achievement rule may ask, answered from fields a test sets by hand. Before
- * {@link AchievementWorld} existed there was no way to write this: {@code check} took a
- * {@code ForceItemBattle}, so standing up one rule meant standing up 23 managers, and the whole
- * package went untested as a result.
- */
 final class FakeAchievementWorld implements AchievementWorld {
 
     private int roundDuration = 3600;

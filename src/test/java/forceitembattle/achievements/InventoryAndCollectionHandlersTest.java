@@ -27,14 +27,6 @@ import org.bukkit.inventory.PlayerInventory;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * Two handlers that read something other than the event they are handed.
- *
- * <p>{@code InventoryFullAchievementHandler} ignores the event entirely and inspects the player's
- * inventory; the wood-types collection variant accumulates a set across finds. Both were
- * unreachable before the seam for the usual reason, and both are now a matter of stubbing two
- * methods.
- */
 class InventoryAndCollectionHandlersTest {
 
     private static ItemStack stack(Material material) {
@@ -95,7 +87,6 @@ class InventoryAndCollectionHandlersTest {
                     new FakeAchievementWorld().backpack(false, null)));
         }
 
-        /** With the backpack on, a full inventory is not enough — the backpack has to be full too. */
         @Test
         void aRoomyBackpackMeansTheInventoryIsNotFull() {
             ForceItemPlayer alice = playerWith(fullInventory());
@@ -120,10 +111,6 @@ class InventoryAndCollectionHandlersTest {
                     new FakeAchievementWorld().backpack(true, backpack)));
         }
 
-        /**
-         * The backpack is only consulted when the round has it switched on — the one thing this
-         * handler asks the world, and the reason it was among the five that held the plugin.
-         */
         @Test
         void aDisabledBackpackIsNotConsulted() {
             ForceItemPlayer alice = playerWith(fullInventory());
@@ -137,14 +124,7 @@ class InventoryAndCollectionHandlersTest {
     @Nested
     class WoodCollection {
 
-        /**
-         * Grants only once every wood category has been found — a set, not a count.
-         *
-         * <p>Driven by one representative material per required category rather than by walking
-         * {@code Material.values()}, which also checks something worth checking: that every
-         * category the achievement requires is actually reachable from some material. An
-         * unreachable one would make the achievement quietly uncompletable.
-         */
+        /** One material per required category, which also checks that every category is reachable from some material. */
         @Test
         void needsEveryWoodCategoryBeforeItGrants() {
             Set<String> required = MaterialCategory.getAllWoodCategories();
@@ -156,8 +136,7 @@ class InventoryAndCollectionHandlersTest {
                 }
             }
 
-            // A category may be missing only because this API version has no material for it yet.
-            // Missing for any other reason is a predicate bug that makes the achievement uncompletable.
+            // Missing only because this API version lacks the material; any other reason is a predicate bug.
             Set<String> missing = new LinkedHashSet<>(required);
             missing.removeAll(representative.keySet());
             for (String category : missing) {
@@ -170,7 +149,6 @@ class InventoryAndCollectionHandlersTest {
             CollectionAchievementProgress<String> progress = handler.createProgress();
             FakeAchievementWorld world = new FakeAchievementWorld();
 
-            // The grant needs the whole set, so it can only be driven when the whole set exists.
             assumeTrue(missing.isEmpty(), "not every wood exists on this API version yet: " + missing);
 
             int seen = 0;
@@ -186,7 +164,6 @@ class InventoryAndCollectionHandlersTest {
             assertTrue(granted, "the last outstanding category completes it");
         }
 
-        /** A skipped item is not collected, so it cannot complete the set. */
         @Test
         void aSkippedItemDoesNotCount() {
             ForceItemPlayer alice = participant("a");

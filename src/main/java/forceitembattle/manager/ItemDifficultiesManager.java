@@ -372,7 +372,6 @@ public class ItemDifficultiesManager implements Manager {
         File file = new File(this.plugin.getDataFolder(), "unicodeItems.json");
 
         if (!file.exists()) {
-            this.plugin.getLogger().warning("`unicodeItems.json` does not exist, not using custom icons");
             return new HashMap<>();
         }
 
@@ -579,6 +578,7 @@ public class ItemDifficultiesManager implements Manager {
         register(Material.BRICK_STAIRS, State.EARLY);
         register(Material.BRICK_WALL, State.EARLY);
         register(Material.BRICKS, State.EARLY);
+        register(Material.BRITTLE_ICE, State.LATE);
         register(Material.BROWN_BANNER, State.EARLY);
         register(Material.BROWN_BED, State.EARLY);
         register(Material.BROWN_BUNDLE, State.EARLY);
@@ -618,6 +618,10 @@ public class ItemDifficultiesManager implements Manager {
         register(Material.CACTUS_FLOWER, State.MID);
         register(Material.CAKE, State.LATE);
         register(Material.CALCITE, State.MID);
+        register(Material.CALCITE_PILLAR, State.MID);
+        register(Material.CALCITE_SLAB, State.MID);
+        register(Material.CALCITE_STAIRS, State.MID);
+        register(Material.CALCITE_WALL, State.MID);
         register(Material.CALIBRATED_SCULK_SENSOR, State.LATE);
         register(Material.CAMPFIRE, State.EARLY);
         register(Material.CANDLE, State.LATE);
@@ -658,11 +662,13 @@ public class ItemDifficultiesManager implements Manager {
         register(Material.CHISELED_COPPER, State.EARLY);
         register(Material.CHISELED_DEEPSLATE, State.EARLY);
         register(Material.CHISELED_NETHER_BRICKS, State.MID);
+        register(Material.CHISELED_PACKED_ICE, State.LATE);
         register(Material.CHISELED_POLISHED_BLACKSTONE, State.MID, ItemTag.NETHER);
         register(Material.CHISELED_QUARTZ_BLOCK, State.MID, ItemTag.NETHER);
         register(Material.CHISELED_RED_SANDSTONE, State.LATE);
         register(Material.CHISELED_RESIN_BRICKS, State.LATE);
         register(Material.CHISELED_SANDSTONE, State.EARLY);
+        register(Material.CHISELED_SOULSHALE, State.LATE);
         register(Material.CHISELED_STONE_BRICKS, State.EARLY);
         register(Material.CHISELED_SULFUR, State.MID);
         register(Material.CHISELED_TUFF, State.EARLY);
@@ -1046,6 +1052,9 @@ public class ItemDifficultiesManager implements Manager {
         register(Material.HOST_ARMOR_TRIM_SMITHING_TEMPLATE, State.LATE);
         register(Material.HOWL_POTTERY_SHERD, State.LATE);
         register(Material.ICE, State.LATE);
+        register(Material.ICE_BALL, State.MID);
+        register(Material.ICE_CRYSTAL, State.MID);
+        register(Material.ICICLE, State.MID);
         register(Material.INK_SAC, State.EARLY);
         register(Material.IRON_AXE, State.EARLY);
         register(Material.IRON_BARS, State.EARLY);
@@ -1252,6 +1261,7 @@ public class ItemDifficultiesManager implements Manager {
         register(Material.MUSIC_DISC_CHIRP, State.MID);
         register(Material.MUSIC_DISC_CREATOR, State.LATE, ItemTag.EXTREME);
         register(Material.MUSIC_DISC_CREATOR_MUSIC_BOX, State.LATE);
+        register(Material.MUSIC_DISC_FLURRY, State.LATE);
         register(Material.MUSIC_DISC_LAVA_CHICKEN, State.LATE);
         register(Material.MUSIC_DISC_OTHERSIDE, State.LATE);
         register(Material.MUSIC_DISC_PIGSTEP, State.LATE, ItemTag.NETHER);
@@ -1354,6 +1364,10 @@ public class ItemDifficultiesManager implements Manager {
         register(Material.OXIDIZED_CUT_COPPER_STAIRS, State.LATE);
         register(Material.OXIDIZED_LIGHTNING_ROD, State.LATE);
         register(Material.PACKED_ICE, State.LATE);
+        register(Material.PACKED_ICE_BRICK_SLAB, State.LATE);
+        register(Material.PACKED_ICE_BRICK_STAIRS, State.LATE);
+        register(Material.PACKED_ICE_BRICK_WALL, State.LATE);
+        register(Material.PACKED_ICE_BRICKS, State.LATE);
         register(Material.PACKED_MUD, State.EARLY);
         register(Material.PAINTING, State.EARLY);
         register(Material.PALE_HANGING_MOSS, State.LATE);
@@ -1422,6 +1436,14 @@ public class ItemDifficultiesManager implements Manager {
         register(Material.POLISHED_BLACKSTONE_SLAB, State.MID, ItemTag.NETHER);
         register(Material.POLISHED_BLACKSTONE_STAIRS, State.MID, ItemTag.NETHER);
         register(Material.POLISHED_BLACKSTONE_WALL, State.MID, ItemTag.NETHER);
+        register(Material.POLISHED_CALCITE, State.MID);
+        register(Material.POLISHED_CALCITE_BRICK_SLAB, State.MID);
+        register(Material.POLISHED_CALCITE_BRICK_STAIRS, State.MID);
+        register(Material.POLISHED_CALCITE_BRICK_WALL, State.MID);
+        register(Material.POLISHED_CALCITE_BRICKS, State.MID);
+        register(Material.POLISHED_CALCITE_SLAB, State.MID);
+        register(Material.POLISHED_CALCITE_STAIRS, State.MID);
+        register(Material.POLISHED_CALCITE_WALL, State.MID);
         register(Material.POLISHED_CINNABAR, State.MID);
         register(Material.POLISHED_CINNABAR_SLAB, State.MID);
         register(Material.POLISHED_CINNABAR_STAIRS, State.MID);
@@ -1635,6 +1657,10 @@ public class ItemDifficultiesManager implements Manager {
         register(Material.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE, State.LATE, ItemTag.NETHER);
         register(Material.SNOW, State.EARLY);
         register(Material.SNOW_BLOCK, State.EARLY);
+        register(Material.SNOW_BRICK_SLAB, State.EARLY);
+        register(Material.SNOW_BRICK_STAIRS, State.EARLY);
+        register(Material.SNOW_BRICK_WALL, State.EARLY);
+        register(Material.SNOW_BRICKS, State.EARLY);
         register(Material.SNOWBALL, State.EARLY);
         register(Material.SNOWY_VILLAGE_MAP, State.LATE, ItemTag.EXTREME);
         register(Material.SOUL_CAMPFIRE, State.MID, ItemTag.NETHER);

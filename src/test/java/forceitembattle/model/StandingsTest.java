@@ -13,11 +13,7 @@ import org.bukkit.entity.Player;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-/**
- * Finishing places. The ranking feeds both the /result reveal and the {@code placement} /
- * {@code won} fields written to match history, so a tie handled wrongly here shows up as a wrong
- * winner.
- */
+/** The ranking feeds both the /result reveal and match history's placement/won fields, so a wrong tie is a wrong winner. */
 class StandingsTest {
 
     private static ForceItemPlayer player(String seed, int score) {
@@ -48,10 +44,7 @@ class StandingsTest {
         assertEquals(3, places.get(low));
     }
 
-    /**
-     * Equal scores share a place, and the next distinct score takes the place immediately after —
-     * 1, 1, 2 rather than the 1, 1, 3 that competition ranking would give.
-     */
+    /** 1, 1, 2 rather than the 1, 1, 3 that competition ranking would give. */
     @Test
     void tiedScoresShareAPlaceAndDoNotSkipTheNextOne() {
         ForceItemPlayer first = player("a", 9);

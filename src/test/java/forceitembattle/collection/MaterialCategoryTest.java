@@ -12,10 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 
-/**
- * Checks {@link MaterialCategory}'s hardcoded name sets against the real registry. The only
- * categorisation test that needs a server, which is why the rest do not.
- */
+/** Checks {@link MaterialCategory}'s hardcoded name sets against the real registry. */
 class MaterialCategoryTest {
 
     @BeforeEach
@@ -59,7 +56,6 @@ class MaterialCategoryTest {
         }
     }
 
-    /** The name and material forms are the same question; nothing may answer them differently. */
     @Test
     void theNameOverloadsAgreeWithTheMaterialOnes() {
         for (Material material : Material.values()) {

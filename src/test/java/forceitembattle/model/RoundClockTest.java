@@ -10,7 +10,6 @@ import java.util.OptionalInt;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/** The round clock, run forward without a server: a full round is a loop. */
 class RoundClockTest {
 
     private static RoundClock clockAt(int secondsLeft) {
@@ -19,7 +18,6 @@ class RoundClockTest {
         return clock;
     }
 
-    /** Every milestone announced while running from {@code from} down to zero. */
     private static List<Integer> milestonesFrom(int from) {
         RoundClock clock = clockAt(from);
         List<Integer> announced = new ArrayList<>();
@@ -53,10 +51,6 @@ class RoundClockTest {
             assertTrue(clock.expired());
         }
 
-        /**
-         * A round configured with no time is already over, and must not have to be ticked below
-         * zero before anything notices.
-         */
         @Test
         void aZeroClockIsExpiredImmediately() {
             assertTrue(clockAt(0).expired());
@@ -71,7 +65,6 @@ class RoundClockTest {
             assertEquals(List.of(300, 60, 30, 10, 5, 4, 3, 2, 1), milestonesFrom(60 * 60));
         }
 
-        /** Starting below a milestone must not resurrect it. */
         @Test
         void aShortRoundOnlyAnnouncesWhatItReaches() {
             assertEquals(List.of(30, 10, 5, 4, 3, 2, 1), milestonesFrom(45));
@@ -88,7 +81,6 @@ class RoundClockTest {
             assertEquals(OptionalInt.of(1), clockAt(2).tick());
         }
 
-        /** Expiry is not a milestone: nothing announces "0 seconds left". */
         @Test
         void reachingZeroAnnouncesNothing() {
             RoundClock clock = clockAt(1);
@@ -116,7 +108,6 @@ class RoundClockTest {
             assertFalse(RoundClock.isFinalCountdown(300));
         }
 
-        /** Zero is expiry, which has its own announcement, not a countdown number. */
         @Test
         void doesNotIncludeZero() {
             assertFalse(RoundClock.isFinalCountdown(0));

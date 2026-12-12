@@ -17,15 +17,6 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@link GridPaging}: the arithmetic and the two page heads.
- *
- * <p>Both halves were unreachable before. {@code CollectionDexInventory} and
- * {@code AchievementInventory} each held their own copy of this — the cursor, the start/end/slot
- * arithmetic, and the button wiring — inside a menu that needed a plugin, a collection manager and
- * a player to construct. The greyed-out states in particular were kept in step across two files by
- * eye.
- */
 class GridPagingTest {
 
     private ServerMock server;
@@ -40,7 +31,6 @@ class GridPagingTest {
         MockBukkit.unmock();
     }
 
-    /** A minimal inventory to draw into, with a viewer so the sounds have somewhere to go. */
     private InventoryBuilder inventoryFor(PlayerMock viewer) {
         InventoryBuilder inventory = new InventoryBuilder(9 * 6);
         inventory.open(viewer);
@@ -122,7 +112,6 @@ class GridPagingTest {
             assertEquals(44, slots.get(35));
         }
 
-        /** The last page is short, and must stop at the total rather than running on to 36. */
         @Test
         void theLastPageIsClampedToWhatIsLeft() {
             PlayerMock viewer = server.addPlayer("Understudy1");
@@ -168,11 +157,7 @@ class GridPagingTest {
             assertNull(inventory.getInventory().getItem(GridPaging.NEXT_SLOT));
         }
 
-        /**
-         * Once there is a second page both heads appear together — the unusable one is drawn in its
-         * disabled form rather than disappearing, which is the behaviour the two menus kept in step
-         * by hand.
-         */
+        /** The unusable head is drawn disabled rather than disappearing. */
         @Test
         void theFirstPageOffersForwardAndAGreyedBack() {
             PlayerMock viewer = server.addPlayer("Understudy1");

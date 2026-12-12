@@ -9,10 +9,6 @@ import forceitembattle.Players;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 
-/**
- * {@link Team#teammateOf} and {@link Team#isPrimaryWriter}, which replaced nine hand-rolled
- * teammate lookups and two inlined copies of the lower-UUID dedupe rule.
- */
 class TeamTest {
 
     private static ForceItemPlayer player(String seed) {
@@ -44,10 +40,7 @@ class TeamTest {
         assertTrue(team(lonely).teammateOf(lonely).isEmpty());
     }
 
-    /**
-     * Exactly one member of a pair must own once-per-team writes (gamesPlayed, gamesWon), or every
-     * game counts twice. Both sides have to agree without coordinating, so the rule is "lowest UUID".
-     */
+    /** Exactly one member must own once-per-team writes (gamesPlayed, gamesWon) or every game counts twice; the rule is lowest UUID. */
     @Test
     void exactlyOneSideOfAPairIsThePrimaryWriter() {
         ForceItemPlayer alice = player("a");

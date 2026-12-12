@@ -59,8 +59,6 @@ public class FibAchievementClient {
         executor.runAsync(() -> achievementApi.getAchievementLeaderboard(limit), onSuccess, onError);
     }
 
-    // --- the read side, in the game's words --------------------------------------------------
-
     /** Every unlock this player holds, including the same achievement unlocked more than once. */
     public void unlocks(UUID playerUuid, Consumer<List<AchievementUnlock>> onSuccess,
                         Consumer<ApiException> onError) {

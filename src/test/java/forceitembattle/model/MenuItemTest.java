@@ -16,23 +16,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-/**
- * {@link MenuItem}: the table itself, with no server anywhere near it.
- *
- * <p>Headless on purpose, and the reason the table carries no behaviour: an action that opened a GUI
- * would drag {@code ItemStack} and the plugin graph in behind it, and this file would need MockBukkit
- * to ask arithmetic questions.
- */
+/** Headless on purpose: the table carries no behaviour, or an action opening a GUI would drag the plugin graph in. */
 class MenuItemTest {
 
-    /** Where a menu is actually laid out. Nothing draws a bar in the other three phases. */
+    /** Where a menu is actually laid out; nothing draws a bar in the other three phases. */
     private static final List<GameState> LAYOUT_PHASES =
             List.of(GameState.PRE_GAME, GameState.END_GAME);
 
     @Nested
     class TheBars {
 
-        /** Two buttons on one bar in one slot means one silently wins by declaration order. */
+        /** Two buttons in one slot means one silently wins by declaration order. */
         @Test
         void noTwoOpeningButtonsWantTheSameSlot() {
             for (Menu menu : Menu.values()) {
@@ -47,7 +41,6 @@ class MenuItemTest {
             }
         }
 
-        /** Nine slots on a hotbar, and a button outside them is a button nobody can press. */
         @ParameterizedTest
         @EnumSource(MenuItem.class)
         void everyButtonSitsOnTheHotbar(MenuItem menuItem) {
@@ -72,10 +65,7 @@ class MenuItemTest {
             assertTrue(bar.contains(MenuItem.SPECTATE_RESULT), bar.toString());
         }
 
-        /**
-         * A lobby player at {@code END_GAME} — which happens, because {@code END_GAME} shares the
-         * {@code LOBBY} admission with {@code PRE_GAME} — keeps only the buttons that still work.
-         */
+        /** {@code END_GAME} shares the {@code LOBBY} admission with {@code PRE_GAME}, so a lobby player keeps only the buttons that work. */
         @Test
         void theLobbyBarLosesOnlyTheSpectateToggleOnceTheRoundIsOver() {
             List<MenuItem> afterTheRound = MenuItem.openingBar(Menu.LOBBY, GameState.END_GAME);
@@ -85,7 +75,6 @@ class MenuItemTest {
                     "there is nothing to opt out of once the round is over");
         }
 
-        /** No bar is drawn while a round is being played, or during the countdown. */
         @ParameterizedTest
         @EnumSource(value = GameState.class, names = {"STARTING", "MID_GAME", "PAUSED_GAME"})
         void noBarIsDrawnDuringARound(GameState state) {
@@ -95,10 +84,7 @@ class MenuItemTest {
             }
         }
 
-        /**
-         * The one button that is never laid out, only swapped in. If it ever became an opening
-         * button it would fight {@link MenuItem#SPECTATE_ROUND} for slot 8.
-         */
+        /** Never laid out, only swapped in; as an opening button it would fight {@link MenuItem#SPECTATE_ROUND} for slot 8. */
         @Test
         void theOptBackInButtonIsNeverPartOfAnOpeningBar() {
             assertFalse(MenuItem.PLAY_ROUND.isOpeningButton());
@@ -113,7 +99,6 @@ class MenuItemTest {
     @Nested
     class Liveness {
 
-        /** A button that answers in no phase is dead weight. */
         @ParameterizedTest
         @EnumSource(MenuItem.class)
         void everyButtonIsClickableSomewhere(MenuItem menuItem) {
@@ -124,7 +109,6 @@ class MenuItemTest {
             assertTrue(live, menuItem + " can never be clicked");
         }
 
-        /** And a button that is laid out has to answer where it is laid out. */
         @Test
         void everyButtonOnABarIsClickableThere() {
             for (Menu menu : Menu.values()) {
@@ -137,7 +121,7 @@ class MenuItemTest {
             }
         }
 
-        /** Nothing is clickable mid-round: the joker and backpack are handled elsewhere. */
+        /** The joker and backpack are handled elsewhere. */
         @ParameterizedTest
         @EnumSource(value = GameState.class, names = {"STARTING", "MID_GAME", "PAUSED_GAME"})
         void nothingIsClickableDuringARound(GameState state) {
@@ -146,7 +130,6 @@ class MenuItemTest {
             }
         }
 
-        /** The lobby's two reference buttons keep working while a result screen is up. */
         @Test
         void theLobbyReferenceButtonsWorkInBothPhases() {
             for (GameState state : LAYOUT_PHASES) {
@@ -165,10 +148,7 @@ class MenuItemTest {
             assertEquals(menuItem, MenuItem.byMarker(menuItem.name()));
         }
 
-        /**
-         * A value from a constant that has since been renamed leaves an inert item, not an
-         * exception inside an event handler.
-         */
+        /** A marker from a since-renamed constant leaves an inert item, not an exception inside an event handler. */
         @Test
         void anUnknownMarkerIsNotAButton() {
             assertNull(MenuItem.byMarker("SOMETHING_WE_DELETED"));
@@ -188,10 +168,7 @@ class MenuItemTest {
     @Nested
     class TheCollisionsTheTableMakesVisible {
 
-        /**
-         * Two constants, one material, unrelated meanings. Only safe because the reader dispatches on
-         * the marker; pinned so the pair stays visible rather than looking like a duplicate.
-         */
+        /** Only safe because the reader dispatches on the marker; pinned so the pair does not look like a duplicate. */
         @Test
         void twoButtonsShareTheEnderEyeAndMeanDifferentThings() {
             assertEquals(MenuItem.PLAY_ROUND.material(), MenuItem.TO_END.material());
@@ -199,7 +176,6 @@ class MenuItemTest {
             assertFalse(MenuItem.TO_END.isLiveIn(GameState.PRE_GAME));
         }
 
-        /** Collection and Achievements exist twice, once per bar, in different slots. */
         @Test
         void twoActionsExistOnceForEachBar() {
             assertEquals(MenuItem.COLLECTION.material(), MenuItem.RESULT_COLLECTION.material());
@@ -211,7 +187,6 @@ class MenuItemTest {
             assertFalse(MenuItem.ACHIEVEMENTS.slot() == MenuItem.RESULT_ACHIEVEMENTS.slot());
         }
 
-        /** Every constant belongs to exactly one bar, so "which bar" is never ambiguous. */
         @Test
         void everyButtonBelongsToOneBar() {
             List<MenuItem> placed = new ArrayList<>();

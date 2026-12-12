@@ -15,21 +15,8 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /shout}: talking past team chat, either once or until you turn it off.
- *
- * <p>Two forms in one command and they do not interact: with a message it broadcasts once and
- * leaves shout mode exactly as it was; with no argument it flips the mode and says nothing to
- * anybody else. Conflating them — having the one-shot form also turn the mode on — is the mistake
- * the shape invites, so both directions are asserted.
- *
- * <p>The mode itself lives in a {@code static Set<Player>} on the command class, which is why
- * {@link #eachTestStartsWithShoutModeOff} exists: the set outlives every instance, so it survives
- * from one test to the next exactly as it survives a plugin reload on a live server. That set also
- * holds {@code Player} objects rather than UUIDs and is never cleaned on quit, so a player who
- * leaves stays in it. Nothing here asserts that is correct; it is noted because a test that
- * appeared to pass in isolation and failed in a suite would otherwise be a mystery.
- */
+// The mode lives in a static Set<Player> on the command class, which outlives every instance, hence
+// eachTestStartsWithShoutModeOff. It is never cleaned on quit; not asserted, noted for suite-only failures.
 class CommandShoutTest {
 
     private ServerMock server;
@@ -55,7 +42,6 @@ class CommandShoutTest {
         this.command.onCommand(player, null, "shout", args);
     }
 
-    /** A fresh player is not in the static set, which is what makes these tests independent. */
     @Test
     void eachTestStartsWithShoutModeOff() {
         assertFalse(CommandShout.isShouting(join("Understudy1")));
@@ -86,7 +72,6 @@ class CommandShoutTest {
             assertSaid(player, "OFF");
         }
 
-        /** The mode is per player, not per server. */
         @Test
         void oneShoutingPlayerDoesNotShoutForEveryone() {
             PlayerMock shouter = join("Understudy1");
@@ -98,7 +83,6 @@ class CommandShoutTest {
             assertFalse(CommandShout.isShouting(quiet));
         }
 
-        /** Toggling is silent to everybody else. */
         @Test
         void nobodyElseHearsTheToggle() {
             PlayerMock shouter = join("Understudy1");
@@ -125,7 +109,6 @@ class CommandShoutTest {
             assertTrue(heard.contains("hello everyone"), "the words are rejoined:\n" + heard);
         }
 
-        /** The one-shot form must not silently leave shout mode on behind it. */
         @Test
         void itDoesNotTurnTheModeOn() {
             PlayerMock shouter = join("Understudy1");
@@ -135,7 +118,6 @@ class CommandShoutTest {
             assertFalse(CommandShout.isShouting(shouter));
         }
 
-        /** Nor off, for someone who had deliberately turned it on. */
         @Test
         void itDoesNotTurnTheModeOffEither() {
             PlayerMock shouter = join("Understudy1");

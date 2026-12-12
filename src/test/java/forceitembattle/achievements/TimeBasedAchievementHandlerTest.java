@@ -14,15 +14,12 @@ import forceitembattle.model.Team;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 
-/** {@link TimeBasedAchievementHandler}: the round clock rules and EARLY_BIRD. */
 class TimeBasedAchievementHandlerTest {
 
-    /** EARLY_BIRD: one item, no other constraint. */
     private static TimeBasedAchievementHandler earlyBird() {
         return new TimeBasedAchievementHandler(1, 0, 0, 0, 0, false, true, false);
     }
 
-    /** SPEEDRUN-shaped: N items within the first X seconds of the round. */
     private static TimeBasedAchievementHandler within(int items, long seconds) {
         return new TimeBasedAchievementHandler(items, seconds, 0, 0, 0, false, false, false);
     }
@@ -62,10 +59,7 @@ class TimeBasedAchievementHandlerTest {
                 alice, world));
     }
 
-    /**
-     * A skip is not a collect. Counting a rival's found-list without filtering skips lets one rival
-     * skipping their opening item lock EARLY_BIRD out for everybody, permanently and silently.
-     */
+    /** Counting a rival's skips would let one skipped opening item lock EARLY_BIRD out for everybody. */
     @Test
     void aRivalWhoOnlySkippedDoesNotBlockIt() {
         ForceItemPlayer alice = participant("a");
@@ -159,12 +153,7 @@ class TimeBasedAchievementHandlerTest {
                 alice, world));
     }
 
-    /**
-     * Elapsed time comes off the round clock, not off wall time, so a pause does not spend the
-     * window. The clock simply does not advance while the game is paused — which is only expressible
-     * as a test now that the handler asks the world for the time instead of subtracting two
-     * managers' numbers itself.
-     */
+    /** Elapsed time comes off the round clock, which does not advance while paused. */
     @Test
     void aPauseDoesNotSpendTheWindow() {
         ForceItemPlayer alice = participant("a");

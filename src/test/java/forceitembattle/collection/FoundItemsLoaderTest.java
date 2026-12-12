@@ -24,14 +24,7 @@ import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/**
- * {@link FoundItemsLoader}: read-through caching for a player's collection.
- *
- * <p>The rule worth pinning: <b>a failure is delivered as an
- * empty map but is never cached</b>. An empty collection is a real answer ("collected nothing"), so
- * caching a transient error would stall achievement progress until the next match rather than
- * retrying.
- */
+/** An empty collection is a real answer, so a failure is delivered as empty but never cached. */
 class FoundItemsLoaderTest {
 
     private static final UUID PLAYER = UUID.fromString("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
@@ -88,7 +81,6 @@ class FoundItemsLoaderTest {
         assertNotNull(this.cache.get(PLAYER));
     }
 
-    /** A hit is delivered without going near the service. */
     @Test
     void aHitDoesNotCallTheService() {
         this.cache.put(PLAYER, collection());
@@ -122,11 +114,6 @@ class FoundItemsLoaderTest {
         assertTrue(delivered.get().isEmpty());
     }
 
-    /**
-     * The rule this loader's comment exists for. An empty collection is indistinguishable from a
-     * failed fetch once cached, so caching the failure would freeze the player's collection — and
-     * their collection achievements — until something else invalidated it.
-     */
     @Test
     void aFailureIsNotCached() {
         serviceFails();

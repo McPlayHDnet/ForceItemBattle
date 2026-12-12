@@ -6,10 +6,8 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Works around MC-138887, still in 26.2: the server's structure search returns the first hit in ring
- * order, not the nearest, off by up to one grid step (544 blocks for spacing 34). Probing one region
- * at a time with {@code radius = 0} and comparing real distances fixes the ordering. Samples run
- * nearest-first, so a sweep cut short still holds the best answer from the closest ground.
+ * Works around MC-138887 (still in 26.2): the server's structure search returns the first hit in ring order,
+ * not the nearest. Probing one region at a time and comparing real distances fixes it; samples run nearest-first.
  */
 public final class NearestOnGrid {
 

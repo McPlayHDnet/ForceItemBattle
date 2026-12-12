@@ -35,15 +35,8 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /stats}: which row it asks for, who it is allowed to ask for, and what the screen says.
- *
- * <p>Three things carry the weight. {@code reset} is op-gated inside the switch (the gate hangs off
- * {@code args[0]}) and is all that stands between a non-op and another player's wiped stats. The
- * two-step confirm is spent whether or not it fired, because {@code confirmReset} removes the staged
- * entry before checking anything. And {@code /stats duo a b} pairs two names where {@code duo b}
- * pairs the caller with one — an argument offset renders someone else's screen under your name.
- */
+// reset is op-gated inside the switch (it hangs off args[0]), and its confirm is spent whether or not it fired.
+// /stats duo a b pairs two names where duo b pairs the caller; an offset renders someone else's screen under your name.
 class CommandStatsTest {
 
     private ServerMock server;
@@ -103,7 +96,6 @@ class CommandStatsTest {
                 members);
     }
 
-    /** Makes the next {@code soloStats} call hand {@code view} to its success arm. */
     private void soloStatsSucceedWith(StatsView view) {
         doAnswer(invocation -> {
             invocation.<Consumer<StatsView>>getArgument(1).accept(view);
@@ -202,7 +194,6 @@ class CommandStatsTest {
             assertSaid(player, "/stats reset solo");
         }
 
-        /** The switch lowercases, so the casing a player types does not matter. */
         @Test
         void theSubcommandIsCaseInsensitive() {
             PlayerMock player = join("Understudy1");
@@ -283,10 +274,7 @@ class CommandStatsTest {
         }
     }
 
-    /**
-     * The renderer, exercised once. Every subcommand goes through {@code sendStats}, so this is
-     * asserted here rather than three times over.
-     */
+    /** Every subcommand goes through {@code sendStats}, so the renderer is asserted once here. */
     @Nested
     class TheScreen {
 
@@ -374,10 +362,7 @@ class CommandStatsTest {
             assertTrue(said.contains("12"), said);
         }
 
-        /**
-         * {@code teamsPlayedWith} is the one line the three views disagree about, so it is
-         * nullable and only rendered when the view carries it.
-         */
+        /** {@code teamsPlayedWith} differs between the three views, so it is nullable and rendered only when present. */
         @Test
         void teamsPlayedWithAppearsOnlyWhenTheViewHasIt() {
             PlayerMock soloScreen = join("Understudy1");
@@ -563,7 +548,6 @@ class CommandStatsTest {
             assertFalse(screenOf(player).contains("Contributions"));
         }
 
-        /** A member the service knows only by UUID still renders, rather than blanking the row. */
         @Test
         void aMemberWithoutANameFallsBackToTheirUuid() {
             PlayerMock player = join("Understudy1");
@@ -578,11 +562,7 @@ class CommandStatsTest {
         }
     }
 
-    /**
-     * The destructive half. {@code reset} is gated inside the switch rather than by a declared
-     * precondition, which is the arrangement that has already been got backwards once in this
-     * package.
-     */
+    /** {@code reset} is gated inside the switch rather than by a declared precondition. */
     @Nested
     class Reset {
 
@@ -597,10 +577,7 @@ class CommandStatsTest {
             verify(helper, never()).deleteSoloStatisticsAsync(any(), any(), any());
         }
 
-        /**
-         * And is refused <em>before</em> the request is staged, so the gate is not merely a
-         * message: op the same player afterwards and there is still nothing to confirm.
-         */
+        /** Refused before the request is staged, so opping the player afterwards leaves nothing to confirm. */
         @Test
         void aNonOpStagesNothingToConfirmLater() {
             PlayerMock player = join("Understudy1");
@@ -645,7 +622,6 @@ class CommandStatsTest {
             verifyNoInteractions(helper);
         }
 
-        /** Staging is not deleting — the whole point of the two steps. */
         @Test
         void stagingWarnsAndDeletesNothing() {
             PlayerMock admin = joinOp("Admin");
@@ -705,7 +681,6 @@ class CommandStatsTest {
             verifyNoInteractions(helper);
         }
 
-        /** A confirm is spent when it is used, so a stray second one cannot re-fire it. */
         @Test
         void aConfirmIsSpentOnce() {
             PlayerMock admin = joinOp("Admin");
@@ -720,7 +695,6 @@ class CommandStatsTest {
             verify(helper).deleteSoloStatisticsAsync(any(), any(), any());
         }
 
-        /** Staged resets are keyed per admin, not globally. */
         @Test
         void oneAdminCannotConfirmAnothersStagedReset() {
             PlayerMock stager = joinOp("Admin");
@@ -734,7 +708,6 @@ class CommandStatsTest {
             verifyNoInteractions(helper);
         }
 
-        /** Re-staging replaces rather than queues: the confirm resolves the most recent request. */
         @Test
         void restagingReplacesTheEarlierRequest() {
             PlayerMock admin = joinOp("Admin");
@@ -786,10 +759,7 @@ class CommandStatsTest {
         }
     }
 
-    /**
-     * Tab completion, which is the other place the op gate is expressed — and expressed
-     * separately, so it can drift from the switch.
-     */
+    /** Completion expresses the op gate separately, so it can drift from the switch. */
     @Nested
     class TabCompletion {
 
@@ -829,7 +799,6 @@ class CommandStatsTest {
             assertEquals(List.of("solo", "team", "confirm"), offered);
         }
 
-        /** A non-op typing "reset" is offered nothing rather than the scopes. */
         @Test
         void aNonOpGetsNothingAfterTypingReset() {
             PlayerMock player = join("Understudy1");

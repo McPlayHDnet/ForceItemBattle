@@ -15,21 +15,14 @@ class TimeFormatTest {
         assertEquals("2h 30s", TimeFormat.humanised(7230));
     }
 
-    /**
-     * Hours and minutes are written with a trailing space, so a duration that ends on one keeps it.
-     * Pinned rather than fixed: it has always done this, and the strings land inside MiniMessage
-     * where the space is invisible — but a future tidy-up should be a decision, not a surprise.
-     */
+    /** Pinned rather than fixed: harmless inside MiniMessage, but changing it should be a decision, not a surprise. */
     @Test
     void aDurationEndingOnHoursOrMinutesKeepsATrailingSpace() {
         assertEquals("5m ", TimeFormat.humanised(300));
         assertEquals("1h ", TimeFormat.humanised(3600));
     }
 
-    /**
-     * Long-standing behaviour rather than a decision, pinned so a change to it is a deliberate one.
-     * The callers get away with it because a round showing zero is already over.
-     */
+    /** Long-standing behaviour pinned so a change is deliberate; callers get away with it because a zero round is over. */
     @Test
     void aZeroDurationRendersAsNothingAtAll() {
         assertEquals("", TimeFormat.humanised(0));
@@ -68,11 +61,7 @@ class TimeFormatTest {
         assertEquals(TimeFormat.colored(0), TimeFormat.colored(-500));
     }
 
-    /**
-     * Minecraft's day starts at sunrise: tick 0 is 06:00, not midnight. Reading the tick count
-     * straight off as a clock is six hours out, which is the difference between "it's morning" and
-     * "it's about to be dark".
-     */
+    /** Minecraft's day starts at sunrise: tick 0 is 06:00, not midnight. */
     @Test
     void tickZeroIsSunriseNotMidnight() {
         assertEquals("06:00", TimeFormat.worldClock(0));

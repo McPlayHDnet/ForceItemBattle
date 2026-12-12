@@ -13,7 +13,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/** The tally behind {@code /voteskip}: quorum, eligibility, and the coin flip that settles a tie. */
 class SkipVoteTest {
 
     private static final UUID ALICE = UUID.fromString("00000000-0000-0000-0000-00000000000a");
@@ -21,7 +20,6 @@ class SkipVoteTest {
     private static final UUID CAROL = UUID.fromString("00000000-0000-0000-0000-00000000000c");
     private static final UUID WATCHER = UUID.fromString("00000000-0000-0000-0000-00000000000f");
 
-    /** A vote over the given eligible voters, opened by Alice. */
     private static SkipVote openedOver(UUID... eligible) {
         SkipVote vote = new SkipVote(new Random(1));
         vote.open(ALICE, Material.DIAMOND, Set.of(eligible));
@@ -39,10 +37,7 @@ class SkipVoteTest {
             assertEquals(SkipVote.Cast.ALREADY_VOTED, vote.cast(ALICE, true));
         }
 
-        /**
-         * A vote of one does not resolve on the spot: it would close before anybody could read the
-         * message announcing it, and the sixty seconds are the point of the feature.
-         */
+        /** It would close before anybody could read the announcement; the sixty seconds are the point. */
         @Test
         void aVoteOfOneStaysOpen() {
             assertTrue(openedOver(ALICE).isOpen());
@@ -56,7 +51,6 @@ class SkipVoteTest {
             assertEquals(ALICE, vote.initiator());
         }
 
-        /** A second vote starts clean rather than inheriting the last one's ballots. */
         @Test
         void reopeningForgetsTheLastVote() {
             SkipVote vote = openedOver(ALICE, BOB);
@@ -81,7 +75,6 @@ class SkipVoteTest {
             assertEquals(SkipVote.Cast.ALREADY_VOTED, vote.cast(BOB, false));
         }
 
-        /** A refused vote does not count, so it cannot fill the quorum either. */
         @Test
         void aRefusedVoteChangesNothing() {
             SkipVote vote = openedOver(ALICE, BOB, CAROL);
@@ -94,7 +87,6 @@ class SkipVoteTest {
             assertEquals(0, tally.no());
         }
 
-        /** The defect this module exists to close: a spectator is not an eligible voter. */
         @Test
         void someoneOutsideTheRoundCannotVote() {
             SkipVote vote = openedOver(ALICE, BOB);
@@ -117,11 +109,7 @@ class SkipVoteTest {
             assertEquals(SkipVote.Cast.COUNTED, vote.cast(BOB, false));
         }
 
-        /**
-         * The eligible set is fixed at open. A participant who disconnects mid-vote used to leave a
-         * quorum nobody could reach; now the vote simply runs its minute, and someone who joined
-         * after it opened does not get a ballot.
-         */
+        /** The eligible set is fixed at open, so a disconnect cannot leave an unreachable quorum and a late joiner gets no ballot. */
         @Test
         void theRosterChangingMidVoteDoesNotMoveTheGoalposts() {
             SkipVote vote = openedOver(ALICE, BOB);
@@ -163,7 +151,6 @@ class SkipVoteTest {
             assertFalse(vote.close().carried());
         }
 
-        /** A tie is a coin flip, so over many draws it must land both ways. */
         @Test
         void aTieIsSettledByACoinFlip() {
             Random random = new Random(20260903L);
@@ -182,7 +169,6 @@ class SkipVoteTest {
                     "a tie must be able to go either way");
         }
 
-        /** Nobody voting at all is 0–0, which is a tie rather than a refusal. */
         @Test
         void anEmptyVoteIsATie() {
             SkipVote vote = new SkipVote(new Random(1));

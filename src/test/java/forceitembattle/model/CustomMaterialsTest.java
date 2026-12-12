@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 
-/** Material naming — the display name shown in chat and the slug used to build /infowiki links. */
 class CustomMaterialsTest {
 
     @Test
@@ -32,7 +31,7 @@ class CustomMaterialsTest {
         assertEquals("Redstone_Block", CustomMaterials.wikiSlugOf(Material.REDSTONE_BLOCK));
     }
 
-    /** The case the joining-word pass was written for: minecraft.wiki lowercases these words. */
+    /** minecraft.wiki lowercases these joining words. */
     @Test
     void joiningWordsAreLowercasedInWikiSlugs() {
         assertEquals("Heart_of_the_Sea", CustomMaterials.wikiSlugOf(Material.HEART_OF_THE_SEA));
@@ -41,12 +40,7 @@ class CustomMaterialsTest {
         assertEquals("Flint_and_Steel", CustomMaterials.wikiSlugOf(Material.FLINT_AND_STEEL));
     }
 
-    /**
-     * Regression: a joining word must only be lowered when it is a whole word. These four all came
-     * out mangled while the lowering was a substring replace — Stone_axe, Golden_apple,
-     * Polished_andesite, Potted_wither_Rose — because "a" matched the A in Axe/Apple/Andesite and
-     * "with" matched Wither.
-     */
+    /** Regression: a substring replace mangled these ("a" matched Axe/Apple/Andesite, "with" matched Wither). */
     @Test
     void joiningWordsAreOnlyLoweredWhenTheyAreWholeWords() {
         assertEquals("Stone_Axe", CustomMaterials.wikiSlugOf(Material.STONE_AXE));
@@ -57,14 +51,12 @@ class CustomMaterialsTest {
         assertEquals("Budding_Amethyst", CustomMaterials.wikiSlugOf(Material.BUDDING_AMETHYST));
     }
 
-    /** A joining word can still lead a title, where it must stay capitalised. */
     @Test
     void aLeadingJoiningWordIsNotLowered() {
         assertEquals("Andesite", CustomMaterials.wikiSlugOf(Material.ANDESITE));
         assertEquals("Acacia_Boat", CustomMaterials.wikiSlugOf(Material.ACACIA_BOAT));
     }
 
-    /** No material should come out with a lowercase letter starting any word but a joining one. */
     @Test
     void noMaterialProducesAnUnexpectedlyLowercasedWord() {
         java.util.List<String> bad = java.util.Arrays.stream(Material.values())

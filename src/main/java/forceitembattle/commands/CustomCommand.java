@@ -90,7 +90,6 @@ public abstract class CustomCommand implements CommandExecutor {
 
     public abstract void onPlayerCommand(Player player, String label, String[] args);
 
-    // Override this for console commands.
     public void onConsoleCommand(CommandSender sender, String label, String[] args) {
         sender.sendMessage("This command can only be executed by a player");
     }

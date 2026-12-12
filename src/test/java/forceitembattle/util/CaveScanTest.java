@@ -16,14 +16,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * Reading a dig spot out of generated chunks.
- *
- * <p>The worlds here are written by hand, three lines each, which is the point of {@code CaveScan}
- * taking snapshots: the cases worth pinning are all "what is in this column", and none of them
- * need a server to state. {@link Biome} is mocked rather than named — the scan only ever compares
- * it by identity, and the real constants want a registry.
- */
+/** {@link Biome} is mocked rather than named: the scan compares it by identity, and the real constants want a registry. */
 class CaveScanTest {
 
     private static final Biome SULFUR_CAVES = mock(Biome.class);
@@ -32,13 +25,11 @@ class CaveScanTest {
     private static final int MIN_HEIGHT = -64;
     private static final int MAX_HEIGHT = 320;
 
-    /** A column of the little world a test describes. */
     @FunctionalInterface
     private interface Blocks {
         Material at(int worldX, int y, int worldZ);
     }
 
-    /** Which biome a point belongs to, when a test cares. */
     @FunctionalInterface
     private interface Biomes {
         Biome at(int worldX, int y, int worldZ);
@@ -84,7 +75,6 @@ class CaveScanTest {
         return CaveScan.scan(chunks, SULFUR_CAVES, 8, centreY, 8, MIN_HEIGHT, MAX_HEIGHT);
     }
 
-    /** Stone from bedrock to y=64, sky above. */
     private static Material solidGround(int y) {
         return y <= 64 ? Material.STONE : Material.AIR;
     }
@@ -113,8 +103,7 @@ class CaveScanTest {
         @Test
         @DisplayName("prefers surface sulfur over any cave pocket")
         void surfaceBeatsCave() {
-            // Sulfur at the surface is either a spring wired to the cave by its own column or the
-            // cave cut open, and both are easier to reach than a hole that has to be dug down to.
+            // Surface sulfur is a spring or the cave cut open; both are easier to reach than a hole dug down to.
             CaveScan.Target target = scan(List.of(chunk(0, 0, (x, y, z) -> {
                 if (x == 9 && z == 9 && y == 64) {
                     return Material.SULFUR_SPIKE;
@@ -132,10 +121,7 @@ class CaveScanTest {
         @Test
         @DisplayName("counts the cave cut open at the surface, not just springs")
         void countsAnExposedCave() {
-            // The case that made the old wording a lie. The overworld surface rules paint sulfur
-            // and cinnabar as the walls of a sulfur cave, so a ravine through the biome tops a
-            // column with them and no spring is involved. It is still exactly where to dig — the
-            // find says SURFACE and the message no longer claims a spring.
+            // Overworld surface rules paint sulfur and cinnabar on sulfur-cave walls, so a ravine tops a column with them and no spring.
             CaveScan.Target target = scan(List.of(chunk(0, 0, (x, y, z) -> {
                 if (x == 7 && z == 7) {
                     return y == 64 ? Material.CINNABAR : (y > 20 && y < 64 ? Material.CAVE_AIR : solidGround(y));
@@ -150,8 +136,7 @@ class CaveScanTest {
         @Test
         @DisplayName("ignores sulfur buried far below the surface")
         void ignoresBuriedSulfur() {
-            // Sulfur, spikes and cinnabar are all over the cave itself — the surface rules paint
-            // its walls with them. Only their reaching the top of a column is a signal.
+            // The surface rules paint the cave walls with these; only their reaching the top of a column is a signal.
             CaveScan.Target target = scan(List.of(chunk(0, 0, (x, y, z) -> {
                 if (y == -20) {
                     return Material.SULFUR;
@@ -185,8 +170,7 @@ class CaveScanTest {
         @Test
         @DisplayName("counts cave air, which is what carvers actually leave")
         void caveAirCounts() {
-            // Air and cave air are different materials, and every carved cave in the world is the
-            // second one. A scan that only knew about AIR would quietly find nothing, forever.
+            // Every carved cave is CAVE_AIR, not AIR; a scan that only knew AIR would find nothing.
             CaveScan.Target airPocket = scan(List.of(chunk(0, 0, (x, y, z) -> {
                 if (x == 8 && z == 8 && y >= -22 && y <= -16) {
                     return Material.AIR;
@@ -221,8 +205,7 @@ class CaveScanTest {
         @Test
         @DisplayName("skips air that is not in the biome we were sent for")
         void skipsForeignAir() {
-            // The window around the biome's middle catches ordinary caves next door. Digging a
-            // player down to one of those is exactly the trip this locator is supposed to stop.
+            // The window around the biome's middle catches ordinary caves next door, which the locator must not send players to.
             CaveScan.Target target = scan(List.of(chunk(0, 0,
                     (x, y, z) -> {
                         if (x == 8 && z == 8 && y >= -22 && y <= -16) {
@@ -238,8 +221,7 @@ class CaveScanTest {
         @Test
         @DisplayName("prefers the pocket nearest the point already being pointed at")
         void prefersTheNearerPocket() {
-            // The boss bar has been aiming somewhere for as long as the chunks took to generate,
-            // and a target that jumps at the end reads as a bug even when it is a better hole.
+            // The boss bar has been aiming for as long as the chunks took to generate; a jump at the end reads as a bug.
             CaveScan.Target target = scan(List.of(
                     chunk(0, 0, (x, y, z) -> {
                         if (x == 10 && z == 10 && y >= -22 && y <= -16) {

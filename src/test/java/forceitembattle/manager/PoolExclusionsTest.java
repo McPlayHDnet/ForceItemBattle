@@ -10,14 +10,7 @@ import org.bukkit.Material;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * Which items the settings keep out of the generation pool.
- *
- * <p>The subsumption between HARD and EXTREME is the reason these are worth pinning: it is a
- * relationship between two settings, expressed as an {@code if/else if}, that reads like two
- * independent checks. Getting it wrong changes what a whole server can be asked to find, and
- * nothing would throw.
- */
+/** HARD subsumes EXTREME through an {@code if/else if} that reads like two independent checks. */
 class PoolExclusionsTest {
 
     private static ItemDefinition item(ItemTag... tags) {
@@ -49,11 +42,7 @@ class PoolExclusionsTest {
             assertTrue(PoolExclusions.isExcluded(NETHER, false, true, true));
         }
 
-        /**
-         * The subsumption: HARD off takes the extreme items with it, so EXTREME being on cannot
-         * bring them back. This is the assertion that fails if the {@code else if} ever becomes a
-         * second independent {@code if}.
-         */
+        /** Fails if the {@code else if} ever becomes a second independent {@code if}. */
         @Test
         void dropsExtremeItemsEvenWithExtremeOn() {
             assertTrue(PoolExclusions.isExcluded(EXTREME, false, true, true));
@@ -92,10 +81,7 @@ class PoolExclusionsTest {
         }
     }
 
-    /**
-     * A material with no registry entry is not a pool item at all — the custom items ride alongside
-     * the pool under vanilla materials, and filtering must not silently drop them.
-     */
+    /** Custom items ride alongside the pool under vanilla materials, so filtering must not drop them. */
     @Test
     void anUnregisteredMaterialIsNeverExcluded() {
         assertFalse(PoolExclusions.isExcluded(null, false, false, false));

@@ -16,10 +16,7 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/**
- * The translation at the seam, and the one decision inside it: every generated field is boxed and can
- * arrive null, and deciding that an absent count is zero is made once here.
- */
+/** Every generated field is boxed and can arrive null; deciding that an absent count is zero happens once, here. */
 class ReadModelTest {
 
     private static final UUID UUID_A =
@@ -44,10 +41,6 @@ class ReadModelTest {
         assertEquals(RarityCounts.NONE, ReadModel.rarities(null));
     }
 
-    /**
-     * A rarities payload with only some fields set is the normal case — the service sends what it
-     * has — and every unset one is a zero, not a null to be checked downstream.
-     */
     @Test
     void unsetRarityFieldsBecomeZero() {
         RarityCounts counts = ReadModel.rarities(new FibRaritiesDto().rare(4L));
@@ -92,7 +85,6 @@ class ReadModelTest {
         assertEquals("Steve", PlayerIdentity.displayName(rows.get(0).player(), "?"));
     }
 
-    /** An absent count on a real row is zero, which is what the renderer prints. */
     @Test
     void anUnsetCountOnARowIsZero() {
         List<ItemCount> items = ReadModel.itemCounts(
@@ -106,7 +98,6 @@ class ReadModelTest {
         assertEquals(0, ReadModel.playerStats(null).highestWinStreak());
     }
 
-    /** Read models are handed out, so they must not be writable by whoever received them. */
     @Test
     void listsHandedOutAreImmutable() {
         List<ItemCount> items = ReadModel.itemCounts(

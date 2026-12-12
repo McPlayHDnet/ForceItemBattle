@@ -63,7 +63,6 @@ class StageLayoutTest {
             assertEquals(0, StageLayout.seat(0).x(), EPSILON);
         }
 
-        /** Filled from the middle outwards, so three people are not all sat to one side. */
         @Test
         void aRowFillsFromTheMiddleOut() {
             assertEquals(StageLayout.SEAT_SPACING, StageLayout.seat(1).x(), EPSILON);
@@ -107,10 +106,7 @@ class StageLayoutTest {
             }
         }
 
-        /**
-         * The card used to hang in front of the grid, and the settled items drew over its text. From
-         * every row it has to read as below the canvas, not on it.
-         */
+        /** Settled items draw over anything in front of the grid, so the card must read as below the canvas from every row. */
         @Test
         void theCardNeverCoversTheCanvas() {
             for (int row = 0; row < 4; row++) {
@@ -238,7 +234,6 @@ class StageLayoutTest {
             }
         }
 
-        /** Seen from a front-row seat, the winner's head must stay under the canvas's bottom row. */
         @Test
         void thePodiumNeverHidesTheCanvas() {
             Point eye = StageLayout.seat(0).plus(0, StageLayout.EYE_HEIGHT, 0);

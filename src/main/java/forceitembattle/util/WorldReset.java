@@ -4,22 +4,12 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.Bukkit;
 
 /** The world can't be deleted while the server holds it, so the work runs from a shutdown hook during restart. */
 public final class WorldReset {
-
-    /** Where the datapack zip ships, i.e. the plugin's own data folder. */
-    private final File dataFolder;
-
-    public WorldReset(File dataFolder) {
-        this.dataFolder = dataFolder;
-    }
 
     /** The seed is written before the delete, so a failed delete still boots, on the old seed. */
     public void scheduleReset(Long seed) {
@@ -37,38 +27,12 @@ public final class WorldReset {
                     FileUtils.deleteDirectory(world);
                     System.out.println("[FIB] World deleted successfully.");
                 }
-
-                world.mkdirs();
-                new File(world, "datapacks").mkdirs();
-                this.copyDatapack(world, "FIB_Worldgen");
-                System.out.println("[FIB] Datapack copied.");
             } catch (IOException e) {
                 e.printStackTrace();
             }
         }));
 
         Bukkit.restart();
-    }
-
-    private void copyDatapack(File world, String datapackName) {
-        try {
-            Path sourceDirectory = Paths.get(this.dataFolder + "/" + datapackName + ".zip");
-            Path destinationDirectory = Paths.get(world + "/datapacks/" + datapackName + ".zip");
-
-            Files.walk(sourceDirectory)
-                    .forEach(source -> {
-                        try {
-                            Path destination = destinationDirectory.resolve(sourceDirectory.relativize(source));
-                            Files.copy(source, destination, StandardCopyOption.REPLACE_EXISTING);
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                        }
-                    });
-
-            System.out.println("Directory copied successfully.");
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
     }
 
     /** Rewrites the {@code level-seed} line in place, appending it when the file has none. */

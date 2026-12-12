@@ -17,18 +17,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /help}: the list every other command's {@code setUsage} and {@code setDescription} feed.
- *
- * <p>It reads the registry rather than a hand-written list, which is the right shape and means the
- * only things that can go wrong are the ones tested here: a command with no usage or no
- * description has to render as a plain line rather than the word "null", and {@code /help} has to
- * leave itself out of its own output.
- *
- * <p>The registry is stood up with two probe commands rather than the real thirty-one. What is
- * being tested is how a line is built from a command's metadata, and the real set would only make
- * the assertions depend on wording that changes for unrelated reasons.
- */
+/** Stood up with two probe commands rather than the real set, so assertions don't depend on unrelated wording. */
 class CommandHelpTest {
 
     private ServerMock server;
@@ -50,7 +39,6 @@ class CommandHelpTest {
         MockBukkit.unmock();
     }
 
-    /** A command that exists only to be listed. */
     private static final class Probe extends CustomCommand {
         private Probe(String name, String usage, String description) {
             super(name);
@@ -115,7 +103,6 @@ class CommandHelpTest {
         assertFalse(said.contains("null"), said);
     }
 
-    /** {@code /help} is in the registry like everything else, and skips itself. */
     @Test
     void helpDoesNotListItself() {
         PlayerMock player = server.addPlayer("Understudy1");

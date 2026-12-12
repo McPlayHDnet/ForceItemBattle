@@ -8,11 +8,7 @@ import java.util.EnumSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/**
- * The distinction between "the round is running" and "the round is happening".
- * {@link GameState#PAUSED_GAME} is a sibling of {@link GameState#MID_GAME} rather than a flag on it,
- * so a single predicate would silently mean "and not while paused".
- */
+/** {@link GameState#PAUSED_GAME} is a sibling of {@link GameState#MID_GAME}, not a flag, so one predicate would mean "and not while paused". */
 class RoundPhaseTest {
 
     @Test
@@ -20,10 +16,7 @@ class RoundPhaseTest {
         assertFalse(GameState.PAUSED_GAME.roundRunning());
     }
 
-    /**
-     * A pause stops this plugin's clock, not the world's — blocks tick, primed TNT detonates, lava
-     * flows — so anything guarding the world must still consider the round to be happening.
-     */
+    /** A pause stops this plugin's clock, not the world's, so anything guarding the world must still see the round as happening. */
     @Test
     void aPausedRoundIsStillInProgress() {
         assertTrue(GameState.PAUSED_GAME.roundInProgress());
@@ -50,10 +43,7 @@ class RoundPhaseTest {
         }
     }
 
-    /**
-     * The countdown is deliberately outside both: teams and force items are assigned by then, but
-     * nothing is playable yet, so a gate that opened here would let a player act early.
-     */
+    /** Teams and force items are assigned by then but nothing is playable, so a gate open here would let a player act early. */
     @Test
     void theCountdownIsNeitherRunningNorInProgress() {
         assertFalse(GameState.STARTING.roundRunning());

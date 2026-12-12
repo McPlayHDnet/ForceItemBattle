@@ -9,13 +9,7 @@ import org.bukkit.Material;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * The four rules that decide what a find is worth.
- *
- * <p>Every one fails silently when it fails — a find that does not score, or a streak that survives a
- * skip, looks exactly like one that worked — so they are pinned individually rather than through the
- * pipeline that applies them.
- */
+/** Each rule fails silently, so they are pinned individually rather than through the pipeline. */
 class FindOutcomeTest {
 
     private static final long NOW = 100_000L;
@@ -102,16 +96,12 @@ class FindOutcomeTest {
             assertEquals(5_000L, outcome(find(false, false), context(false, true)).timeSpentMs());
         }
 
-        /** A back-to-back was never hunted, so it took no time. */
         @Test
         void isZeroForABackToBack() {
             assertEquals(0L, outcome(find(false, true), context(false, true)).timeSpentMs());
         }
 
-        /**
-         * An item that was never formally handed out has no stamp to measure from, and a duration
-         * counted from the epoch would be reported as roughly 56 years on the item.
-         */
+        /** A never-stamped item measured from the epoch would report roughly 56 years. */
         @Test
         void isZeroWhenTheItemWasNeverStamped() {
             Find unstamped = new Find(finder(0L, 0), Material.STONE, false, false);
@@ -128,7 +118,6 @@ class FindOutcomeTest {
             assertEquals(5, outcome(find(false, false), context(false, true)).newItemStreak());
         }
 
-        /** Back-to-backs count: the streak is every item obtained, however it arrived. */
         @Test
         void aBackToBackExtendsIt() {
             assertEquals(5, outcome(find(false, true), context(false, true)).newItemStreak());

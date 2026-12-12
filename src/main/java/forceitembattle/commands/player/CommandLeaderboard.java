@@ -49,8 +49,6 @@ public final class CommandLeaderboard extends CustomCommand implements CustomTab
         }
         FibStatisticsClient helper = this.fibService.statistics();
 
-        // The first argument is always the scope: solo, duo or teams. Omitting it
-        // falls back to the solo leaderboard, so a bare "/top" still works.
         String scope = args.length >= 1 ? args[0].toLowerCase() : "solo";
         if (!SCOPES.contains(scope)) {
             player.sendMessage(Text.of("<yellow>" + args[0] + " <red>is not a valid scope. Use <white>solo<red>, <white>duo<red>, <white>teams <red>or <white>achievements<red>."));
