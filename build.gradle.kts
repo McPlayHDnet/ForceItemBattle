@@ -4,7 +4,7 @@ plugins {
     `java-library`
     id("io.papermc.paperweight.userdev") version "2.0.0-beta.21"
     id("xyz.jpenilla.run-paper") version "3.0.1" // Adds runServer and runMojangMappedServer tasks for testing
-    id("xyz.jpenilla.resource-factory-bukkit-convention") version "1.3.1" // Generates plugin.yml based on the Gradle config
+    id("xyz.jpenilla.resource-factory-paper-convention") version "1.3.1" // Generates paper-plugin.yml based on the Gradle config
     id("io.freefair.lombok") version "9.0.0"
     id("com.gradleup.shadow") version "9.4.1"
 }
@@ -107,43 +107,13 @@ tasks {
     }
 }
 
-bukkitPluginYaml {
+paperPluginYaml {
     main = "forceitembattle.ForceItemBattle"
+    // Loads FIB_Worldgen.zip from the plugin folder, which a normal plugin enables too late to do.
+    bootstrapper = "forceitembattle.ForceItemBattleBootstrap"
     load = BukkitPluginYaml.PluginLoadOrder.STARTUP
     authors.add("threeseconds")
     authors.add("stupxd")
     authors.add("eltobito")
     apiVersion = "26.1.2"
-    commands.register("start")
-    commands.register("settings")
-    commands.register("skip")
-    commands.register("reset")
-    commands.register("bp")
-    commands.register("result")
-    commands.register("items")
-    commands.register("info")
-    commands.register("infowiki")
-    commands.register("spawn")
-    commands.register("bed")
-    commands.register("pause")
-    commands.register("resume")
-    commands.register("help")
-    commands.register("stats")
-    commands.register("top")
-    commands.register("pos")
-    commands.register("ping")
-    commands.register("stoptimer")
-    commands.register("teams")
-    commands.register("shout")
-    commands.register("fixskips")
-    commands.register("achievements")
-    commands.register("spectate")
-    commands.register("forceteam")
-    commands.register("vote")
-    commands.register("voteskip")
-    commands.register("fixlocate")
-    commands.register("forceitem")
-    commands.register("randomevent")
-    commands.register("collection")
-    commands.register("checkmods")
 }

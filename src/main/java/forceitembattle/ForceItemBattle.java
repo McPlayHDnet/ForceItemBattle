@@ -191,7 +191,7 @@ public final class ForceItemBattle extends JavaPlugin {
     public void onLoad() {
         saveConfig();
 
-        this.worldReset = new WorldReset(getDataFolder());
+        this.worldReset = new WorldReset();
         this.settings = new GameSettings(this);
         if (!getConfig().isSet(SERVICE_URL_PATH)) {
             getConfig().set(SERVICE_URL_PATH, "");
@@ -412,7 +412,7 @@ public final class ForceItemBattle extends JavaPlugin {
                 new JournalListener(),
                 new XaeroMinimapListener(this.modDetections),
                 new FreecamListener(this.modDetections),
-                new OpTransparencyListener(this.roundPhase)
+                new OpTransparencyListener(this.roundPhase, this.commandsManager)
         );
 
     }
@@ -460,8 +460,6 @@ public final class ForceItemBattle extends JavaPlugin {
         commands.registerCommand(new CommandForceItem(this.forceItemAssignment, this.settings, this.timerManager, this.roster, this.scoreboardManager));
         commands.registerCommand(new CommandRandomEvent(this.randomEventManager));
         commands.registerCommand(new CommandCheckMods(this.modDetections));
-
-        commands.warnAboutUnboundCommands();
     }
 
     @Override

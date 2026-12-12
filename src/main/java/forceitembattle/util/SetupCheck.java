@@ -1,5 +1,6 @@
 package forceitembattle.util;
 
+import forceitembattle.ForceItemBattleBootstrap;
 import io.papermc.paper.datapack.Datapack;
 import java.io.File;
 import java.util.ArrayList;
@@ -10,7 +11,7 @@ import org.bukkit.plugin.Plugin;
 
 public final class SetupCheck {
     static final String GUIDE = "https://forceitembattle.net/how-to-play";
-    private static final String DATAPACK = "FIB_Worldgen";
+    private static final String DATAPACK = ForceItemBattleBootstrap.DATAPACK;
 
     private SetupCheck() {
     }
@@ -38,11 +39,9 @@ public final class SetupCheck {
                     + " so players see boxes where the item icons should be.");
         }
         if (!new File(dataFolder, DATAPACK + ".zip").isFile()) {
-            problems.add(DATAPACK + ".zip is not in " + folder + ", so /reset makes worlds without the custom structures.");
-        }
-        if (enabledDatapacks.stream().noneMatch(name -> name.contains(DATAPACK))) {
-            problems.add("The " + DATAPACK + " datapack is not active in this world, so it has no custom structures."
-                    + " /reset makes a new world with it.");
+            problems.add(DATAPACK + ".zip is not in " + folder + ", so the world has no custom structures.");
+        } else if (enabledDatapacks.stream().noneMatch(name -> name.contains(DATAPACK))) {
+            problems.add(DATAPACK + ".zip is in " + folder + " but did not load; the server log above says why.");
         }
         return problems;
     }

@@ -1,5 +1,6 @@
 package forceitembattle.fairplay;
 
+import forceitembattle.commands.CommandsManager;
 import forceitembattle.commands.CustomCommand;
 import forceitembattle.model.RoundPhase;
 import forceitembattle.util.Prefix;
@@ -12,7 +13,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
-import org.bukkit.command.PluginCommand;
 import org.bukkit.command.RemoteConsoleCommandSender;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -31,6 +31,7 @@ public class OpTransparencyListener implements Listener {
     private static final int MAX_SHOWN_LENGTH = 200;
 
     private final RoundPhase roundPhase;
+    private final CommandsManager commands;
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerCommand(PlayerCommandPreprocessEvent event) {
@@ -51,8 +52,7 @@ public class OpTransparencyListener implements Listener {
 
         String command = commandLine.startsWith("/") ? commandLine.substring(1) : commandLine;
         String label = command.split(" ", 2)[0].toLowerCase();
-        Command resolved = Bukkit.getCommandMap().getCommand(label);
-        if (resolved == null || UNREPORTED.contains(resolved.getName()) || !isOpOnly(resolved)) {
+        if (!isReported(label)) {
             return;
         }
 
@@ -63,11 +63,17 @@ public class OpTransparencyListener implements Listener {
                 .append(Component.text("/" + shown, NamedTextColor.WHITE)));
     }
 
-    // Plugin commands gate through preconditions, not permission nodes; everything else through its node's default.
-    private static boolean isOpOnly(Command command) {
-        if (command instanceof PluginCommand pluginCommand && pluginCommand.getExecutor() instanceof CustomCommand custom) {
-            return custom.isOpOnly();
+    // Our commands gate through preconditions, not permission nodes; everything else through its node's default.
+    private boolean isReported(String label) {
+        CustomCommand own = this.commands.find(label);
+        if (own != null) {
+            return !UNREPORTED.contains(own.getName()) && own.isOpOnly();
         }
+        Command resolved = Bukkit.getCommandMap().getCommand(label);
+        return resolved != null && !UNREPORTED.contains(resolved.getName()) && isOpOnly(resolved);
+    }
+
+    private static boolean isOpOnly(Command command) {
         String permission = command.getPermission();
         if (permission == null || permission.isEmpty()) {
             return false;
