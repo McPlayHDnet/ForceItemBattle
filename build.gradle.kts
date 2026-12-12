@@ -100,6 +100,7 @@ tasks {
         }
 
         archiveClassifier.set("")
+        from(files("LICENSE", "NOTICE"))
     }
 
     build {

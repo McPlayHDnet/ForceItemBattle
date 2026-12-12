@@ -88,3 +88,9 @@ Saved Positions
 
 ![Pos](https://github.com/McPlayHDnet/ForceItemBattle/assets/77849496/3dbc3bf8-0f8d-4157-997a-dbd330712922)
 
+
+## License
+
+ForceItemBattle is licensed under the [Apache License 2.0](LICENSE). You may use, change and share it, including in your own projects, as long as you keep the [NOTICE](NOTICE) file and mark the files you changed.
+
+The license does not cover the ForceItemBattle and McPlayHD.net names or logos: a modified version may not present itself as the original or as an official McPlayHD.net release.
