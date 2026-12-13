@@ -59,3 +59,29 @@ jobs:
           asset_path: ${{ env.artifact_path }}
           asset_name: ${{ env.artifact_name }}
           asset_content_type: application/java-archive
+
+      - name: Upload to Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          # A merge commit's first lines are "Merge pull request #N from ..." and a blank line; the PR title follows.
+          changelog=$(printf '%s\n' "$COMMIT_MESSAGE" | sed '/^Merge pull request/,/^$/d')
+          jq -n --arg version "$plugin_version" --arg paper "$paper_version" --arg changelog "$changelog" '{
+            project_id: "L2qlH00B",
+            version_number: $version,
+            name: "ForceItemBattle \($version)",
+            changelog: $changelog,
+            game_versions: [$paper],
+            loaders: ["paper"],
+            version_type: "release",
+            featured: false,
+            dependencies: [],
+            file_parts: ["jar"],
+            primary_file: "jar"
+          }' > modrinth.json
+          curl --fail-with-body -sS https://api.modrinth.com/v2/version \
+            -H "Authorization: $MODRINTH_TOKEN" \
+            -H "User-Agent: McPlayHDnet/ForceItemBattle (GitHub Actions)" \
+            -F "data=@modrinth.json;type=application/json" \
+            -F "jar=@$artifact_path;type=application/java-archive"
