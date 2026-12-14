@@ -70,7 +70,7 @@ jobs:
           jq -n --arg version "$plugin_version" --arg paper "$paper_version" --arg changelog "$changelog" '{
             project_id: "L2qlH00B",
             version_number: $version,
-            name: "ForceItemBattle \($version)",
+            name: "ForceItemBattle Remastered \($version)",
             changelog: $changelog,
             game_versions: [$paper],
             loaders: ["paper"],

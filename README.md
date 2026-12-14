@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="https://forceitembattle.net/banner.png" alt="ForceItemBattle" width="640">
+<img src="https://forceitembattle.net/banner.png" alt="ForceItemBattle Remastered" width="640">
 
 ### Race to collect your item, get a new one, repeat. Most items when time runs out wins.
 
-The McPlayHD.net edition of Force Item Battle for Paper servers.
+**ForceItemBattle Remastered**: the McPlayHD.net edition of Force Item Battle for Paper servers.
 
 [![Paper](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FMcPlayHDnet%2FForceItemBattle%2Fmain%2Fpaper-version.json&query=%24.version&label=Paper&color=f29b1d)](https://papermc.io)
 ![Java 25](https://img.shields.io/badge/Java-25-f29b1d)
