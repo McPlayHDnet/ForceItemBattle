@@ -13,7 +13,7 @@ public final class WorldReset {
 
     /** The seed is written before the delete, so a failed delete still boots, on the old seed. */
     public void scheduleReset(Long seed) {
-        File world = Bukkit.getWorlds().getFirst().getWorldFolder().toPath().normalize().toFile();
+        File world = levelRoot(Bukkit.getWorlds().getFirst().getWorldFolder().toPath().normalize().toFile());
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             try {
                 writeLevelSeed(seed == null ? "" : Long.toString(seed));
@@ -33,6 +33,19 @@ public final class WorldReset {
         }));
 
         Bukkit.restart();
+    }
+
+    /**
+     * On 26.x a world's folder is {@code world/dimensions/minecraft/overworld}; deleting only that would
+     * keep the player data and the other dimensions. The level root is the folder holding {@code level.dat}.
+     */
+    static File levelRoot(File worldFolder) {
+        for (File dir = worldFolder; dir != null; dir = dir.getParentFile()) {
+            if (new File(dir, "level.dat").isFile()) {
+                return dir;
+            }
+        }
+        return worldFolder;
     }
 
     /** Rewrites the {@code level-seed} line in place, appending it when the file has none. */
