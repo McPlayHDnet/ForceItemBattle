@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://forceitembattle.net/banner.png" alt="ForceItemBattle Remastered" width="640">
+<img src=".github/banner.png" alt="ForceItemBattle Remastered" width="640">
 
 ### Race to collect your item, get a new one, repeat. Most items when time runs out wins.
 
