@@ -39,7 +39,10 @@ public final class WorldReset {
         Bukkit.restart();
     }
 
-    /** Guards against a level-name like ".", ".." or an absolute path pointing the delete at the server or above it. */
+    /**
+     * Safety net for the delete: the folder must contain a level.dat and must not be
+     * the server folder or a parent of it (as with level-name=. or level-name=..).
+     */
     static boolean isSafeToDelete(Path levelDirectory, Path serverDirectory) throws IOException {
         if (!Files.isRegularFile(levelDirectory.resolve("level.dat"))) return false;
 
