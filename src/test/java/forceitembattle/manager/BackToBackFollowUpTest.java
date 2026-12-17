@@ -67,7 +67,6 @@ class BackToBackFollowUpTest {
         MockBukkit.unmock();
     }
 
-    /** Hunting dirt, and already holding some: a back-to-back. */
     private ForceItemPlayer holdingTheirItem() {
         PlayerMock player = this.server.addPlayer("Understudy1");
         player.getInventory().addItem(new ItemStack(Material.DIRT));
@@ -121,7 +120,6 @@ class BackToBackFollowUpTest {
         assertEquals(1, this.credited.size());
     }
 
-    /** Found by hand first: the chain must not credit whatever item replaced it. */
     @Test
     void anItemThatMovedOnInThatTickIsNotCredited() {
         ForceItemPlayer finder = holdingTheirItem();

@@ -22,17 +22,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /skip}: who may run it, and who it acts on.
- *
- * <p>This command spent an unknown period doing the opposite of what it says. Its op gate was
- * written {@code if (!requireOp(player)) { ...whole body... }} — the one site of thirteen that
- * opened a block instead of returning — so it ran in full for <b>non-ops</b>, after telling them
- * they lacked permission, and did nothing at all for an op.
- *
- * <p>The gate is a declared {@link Precondition} now, so the inversion is unrepresentable. These
- * pin the outcome anyway: the whole point of the command is that a skip reaches the target.
- */
+/** Its gate was once inverted (ran for non-ops only); now a declared {@link Precondition}, pinned by outcome anyway. */
 class CommandSkipTest {
 
     private ServerMock server;
@@ -66,7 +56,6 @@ class CommandSkipTest {
         return player;
     }
 
-    /** The inversion, pinned from the other side: a non-op must not reach the body. */
     @Test
     void aNonOpSkipsNobody() {
         PlayerMock caller = this.server.addPlayer("Understudy1");
@@ -79,7 +68,6 @@ class CommandSkipTest {
         verify(this.assignment, never()).skipFor(any(), anyBoolean());
     }
 
-    /** On the roster, which is what {@code /skip} now needs before it will act. */
     private ForceItemPlayer onRoster(PlayerMock player) {
         ForceItemPlayer entry = new ForceItemPlayer(player, Material.DIRT, 0, 0);
         this.roster.add(player.getUniqueId(), entry);
@@ -98,11 +86,7 @@ class CommandSkipTest {
         assertTrue(caller.nextMessage().contains("Skipped this item for Understudy2"));
     }
 
-    /**
-     * The target has to be <em>in the round</em>, not merely online. The old code took a
-     * {@code Player} and let the assignment side look it up, so this case returned silently and the
-     * admin was told the skip had happened. Now it is refused where the admin can see it.
-     */
+    /** The target must be in the round, not merely online, and is refused where the admin can see it. */
     @Test
     void anOnlineTargetOutsideTheRoundIsRefused() {
         PlayerMock caller = op("Understudy1");
@@ -134,7 +118,6 @@ class CommandSkipTest {
         verify(this.assignment, never()).skipFor(any(), anyBoolean());
     }
 
-    /** Declared as ROUND_RUNNING, so a skip outside a round never reaches the body. */
     @Test
     void nothingIsSkippedOutsideARound() {
         this.roundPhase.moveTo(GameState.PRE_GAME);

@@ -15,12 +15,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@link PreGameLockListener}: nothing moves unless the round is running.
- *
- * <p>Four handlers, one rule, and it is deliberately {@code roundRunning()} rather than
- * {@code roundInProgress()}: a paused round must stay locked, so excluding the pause is the point.
- */
+/** Deliberately {@code roundRunning()} rather than {@code roundInProgress()}: a paused round must stay locked. */
 class PreGameLockListenerTest extends ListenerTestBase {
 
     private PreGameLockListener listener;
@@ -58,11 +53,7 @@ class PreGameLockListenerTest extends ListenerTestBase {
         assertFalse(event.isCancelled());
     }
 
-    /**
-     * The pause specifically. Stated on its own because it is the case the two predicates disagree
-     * about, and the one a future edit is most likely to get wrong by reaching for
-     * {@code roundInProgress()}.
-     */
+    /** The case the two predicates disagree on, and the one an edit reaching for {@code roundInProgress()} breaks. */
     @Test
     void aPausedRoundIsLockedEvenThoughItHasStarted() {
         phase(GameState.PAUSED_GAME);

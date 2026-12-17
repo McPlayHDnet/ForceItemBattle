@@ -138,7 +138,6 @@ public class TimeBasedAchievementHandler implements AchievementHandler<TimeAchie
             return false;
         }
 
-        // Items collected within the last X seconds.
         // targetAmount=1 → CLOSE_CALL, 3 → BUZZER_BEATER
         if (closeCallSeconds > 0) {
             if (secondsLeft > closeCallSeconds) {
@@ -149,7 +148,6 @@ public class TimeBasedAchievementHandler implements AchievementHandler<TimeAchie
             return progress.count >= targetAmount;
         }
 
-        // Within X seconds from game start
         if (withinSeconds > 0) {
             if (elapsedGameTime > withinSeconds) {
                 return false;
@@ -159,7 +157,6 @@ public class TimeBasedAchievementHandler implements AchievementHandler<TimeAchie
             return progress.count >= targetAmount;
         }
 
-        // Took at least X seconds to find
         if (timeFrameSeconds > 0) {
             if (elapsedItemTime < timeFrameSeconds) {
                 progress.count = 0;

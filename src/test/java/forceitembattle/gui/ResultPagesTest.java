@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 
-/** {@link ResultPages}: the archive the {@code [Inventory]} link reopens, in the inventory's own layout. */
 class ResultPagesTest {
 
     private ServerMock server;

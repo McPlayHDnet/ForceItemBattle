@@ -12,29 +12,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
-/**
- * Nothing outside {@link ForceItemBattle} may hold a {@code ForceItemBattle}.
- *
- * <p>The plugin used to be a service locator: 84 classes took it and reached through 141
- * {@code getXManager()} calls to find their collaborators. Every one of those is now a named
- * constructor parameter, which is what makes {@code onEnable()}'s construction block a real
- * dependency order, and what lets a manager, command or menu be tested without a plugin graph
- * standing behind it.
- *
- * <p>That property is invisible: adding one {@code ForceItemBattle plugin} field compiles, passes
- * every other test, and quietly reopens the door. So it is pinned here, the same way
- * {@link CrossRepoContractTest} pins parsers it cannot import -- by reading the source, because the
- * fact under test is about what the code is allowed to say rather than about what it does.
- *
- * <p>If this fails, take the collaborator by name. If it genuinely is not built yet, take a
- * {@code Supplier} of it and say in a comment which cycle that breaks -- there are three, and
- * CLAUDE.md lists them.
- */
+// Nothing outside ForceItemBattle may hold one; pinned by source because such a field compiles and passes every other test.
+// If this fails, take the collaborator by name, or a Supplier with a comment naming the cycle it breaks.
 class NoServiceLocatorTest {
 
     private static final Path SOURCE_ROOT = Path.of("src/main/java/forceitembattle");
 
-    /** A field, parameter or local of the plugin type. */
     private static final Pattern HOLDS_PLUGIN =
             Pattern.compile("\\bForceItemBattle\\s+[a-z]\\w*\\s*[;,)=]");
 
@@ -63,11 +46,7 @@ class NoServiceLocatorTest {
                 "These hold the plugin to reach a collaborator; take it by name instead: " + offenders);
     }
 
-    /**
-     * Comments only. String literals are deliberately left in: a literal matching "the plugin type
-     * followed by an identifier" does not occur, and the obvious regex for stripping them backtracks
-     * catastrophically on the 1,845-line item registry.
-     */
+    /** String literals are left in: stripping them by regex backtracks catastrophically on the item registry. */
     private static String stripComments(String source) {
         String stripped = BLOCK_COMMENT.matcher(source).replaceAll("");
         return LINE_COMMENT.matcher(stripped).replaceAll("");

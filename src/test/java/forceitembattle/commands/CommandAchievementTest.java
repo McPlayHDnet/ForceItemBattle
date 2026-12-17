@@ -33,19 +33,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /achievements}: who may grant, who may revoke, and who the subcommand is about.
- *
- * <p>The three writing subcommands are op-gated <em>inside</em> the switch, because the gate hangs
- * off {@code args[0]} and a declared {@link Precondition} cannot see it. Three call sites is three
- * chances to leave one off, and one left off looks like a subcommand that correctly has no gate.
- *
- * <p>{@code progress} is the one whose meaning shifts with the argument count: two means yourself,
- * three names a player. An off-by-one reads the achievement out of the player slot.
- *
- * <p>{@code list}'s callback is left unrun: it opens an inventory, which needs {@code ItemStack} —
- * the headless wall {@code HeadlessBoundaryTest} pins.
- */
+/** The write subcommands are op-gated inside the switch (the gate hangs off {@code args[0]}), so each gate is asserted. */
 class CommandAchievementTest {
 
     private ServerMock server;
@@ -139,10 +127,7 @@ class CommandAchievementTest {
         }
     }
 
-    /**
-     * The read-only half. These three are open to everyone on purpose, so a non-op reaching them
-     * is the correct behaviour rather than a hole.
-     */
+    /** These three are open to everyone on purpose. */
     @Nested
     class Reading {
 
@@ -165,7 +150,6 @@ class CommandAchievementTest {
             verify(storage).loadPlayer(eq(other.getUniqueId()), any());
         }
 
-        /** Reading is not op-gated: a non-op looking at their own achievements is the normal case. */
         @Test
         void aNonOpMayList() {
             PlayerMock player = join("Understudy1");
@@ -201,10 +185,7 @@ class CommandAchievementTest {
             assertTrue(said.contains("7"), said);
         }
 
-        /**
-         * Both read paths check {@code isOnline()} inside the callback, because the load is
-         * asynchronous and the requester can log off between asking and being answered.
-         */
+        /** The load is asynchronous, so the requester can log off before being answered. */
         @Test
         void aRequesterWhoLoggedOffIsNotRenderedTo() {
             PlayerMock player = join("Understudy1");
@@ -232,7 +213,6 @@ class CommandAchievementTest {
                     eq(Achievements.ITEM_COLLECTOR));
         }
 
-        /** Three arguments shift the achievement into the last slot, and name someone else. */
         @Test
         void threeArgumentsMeanSomeoneElsesProgress() {
             PlayerMock player = join("Understudy1");
@@ -313,7 +293,6 @@ class CommandAchievementTest {
             assertSaid(player, "Unlocked");
         }
 
-        /** Progress is open to everyone, like the other two read paths. */
         @Test
         void aNonOpMayInspectTheirOwnProgress() {
             PlayerMock player = join("Understudy1");
@@ -325,10 +304,6 @@ class CommandAchievementTest {
         }
     }
 
-    /**
-     * The op gate, asserted once per gated subcommand. Three separate {@code requireOp} call sites
-     * means the gate can go missing from one of them without the other two noticing.
-     */
     @Nested
     class TheOpGate {
 
@@ -451,7 +426,6 @@ class CommandAchievementTest {
             assertNothingWasWritten();
         }
 
-        /** A typo used to write a row against a player who never existed and report success. */
         @Test
         void anUnknownTargetIsRefusedOnTheWritePaths() {
             PlayerMock admin = joinOp("Admin");
@@ -504,7 +478,6 @@ class CommandAchievementTest {
             assertFalse(offered.contains("list"), offered.toString());
         }
 
-        /** The second argument of {@code progress} is an achievement, not a player. */
         @Test
         void progressOffersAchievementsWhereTheOthersOfferPlayers() {
             PlayerMock player = join("Understudy1");
@@ -533,7 +506,6 @@ class CommandAchievementTest {
                     new String[]{"grant", "Victim", ""}).contains("ITEM_COLLECTOR"));
         }
 
-        /** Reset takes no achievement, so its third slot offers nothing even for an op. */
         @Test
         void resetOffersNothingInTheThirdSlot() {
             PlayerMock admin = joinOp("Admin");

@@ -64,7 +64,7 @@ class TimerManagerTest {
         verify(this.gamemanager).finishGame();
     }
 
-    /** The task used to cancel itself on expiry, so the second round of a session never ended. */
+    /** Regression: the task cancelled itself on expiry, so the second round of a session never ended. */
     @Test
     void aSecondRoundInTheSameSessionAlsoEnds() {
         playARound(3);

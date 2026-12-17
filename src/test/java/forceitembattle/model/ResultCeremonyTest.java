@@ -16,21 +16,9 @@ import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * {@link ResultCeremony}: the walk, the archive, and which turn is the winner's.
- *
- * <p>Headless, because the ceremony depends on nothing — no Bukkit behaviour, no plugin, no
- * managers. Before it existed this was a {@code public int place} on a command, a match id compared
- * on every invocation, and two maps on {@code Gamemanager}, none of which could be asked a question
- * without standing up a server.
- *
- * <p>The pages are never constructed here: {@code ItemStack} appears only as a type argument, and
- * an empty map is enough to prove the archive stores and returns what it is given. Constructing one
- * would need a running server — see {@code HeadlessBoundaryTest}.
- */
+/** Pages are never constructed here: an empty map is enough to prove the archive stores and returns what it is given. */
 class ResultCeremonyTest {
 
-    /** A Score Owner is all the ceremony needs; a stub keeps the test off the roster entirely. */
     private static ScoreOwner owner(String name) {
         return new StubOwner(name);
     }
@@ -46,7 +34,6 @@ class ResultCeremonyTest {
     @Nested
     class TheWalk {
 
-        /** Best-first in, worst-first out: the winner is revealed last. */
         @Test
         void revealsWorstFirst() {
             ScoreOwner first = owner("first");
@@ -74,7 +61,6 @@ class ResultCeremonyTest {
             assertEquals(1, ceremony.nextReveal().orElseThrow().place());
         }
 
-        /** Tied owners share a place, and the ceremony must not renumber them. */
         @Test
         void tiedPlacesArePreserved() {
             Map<ScoreOwner, Integer> tied = new LinkedHashMap<>();
@@ -140,7 +126,6 @@ class ResultCeremonyTest {
                     ceremony.standings().stream().map(Reveal::owner).toList());
         }
 
-        /** A tie keeps both owners, so a shared place is a shared podium step. */
         @Test
         void keepsEveryoneTiedOnAStep() {
             Map<ScoreOwner, Integer> tied = new LinkedHashMap<>();
@@ -156,7 +141,6 @@ class ResultCeremonyTest {
             assertEquals(List.of(1, 2, 2, 3, 4), ceremony.standings().stream().map(Reveal::place).toList());
         }
 
-        /** Reading the standings is not handing out a reveal. */
         @Test
         void doesNotAdvanceTheWalk() {
             ResultCeremony ceremony = new ResultCeremony();
@@ -171,7 +155,6 @@ class ResultCeremonyTest {
     @Nested
     class TheWinnerHook {
 
-        /** Exactly one reveal is the last, and it is the one handed out last. */
         @Test
         void onlyTheFinalRevealIsMarkedLast() {
             List<Reveal> order = ResultCeremony.orderFrom(
@@ -216,7 +199,6 @@ class ResultCeremonyTest {
             assertEquals(Optional.empty(), ceremony.pagesFor(null));
         }
 
-        /** Two owners are two entries even if they would compare equal — the archive is by identity. */
         @Test
         void keysByIdentityNotEquality() {
             ScoreOwner one = owner("same");
@@ -230,7 +212,6 @@ class ResultCeremonyTest {
             assertEquals(Optional.empty(), ceremony.pagesFor(two));
         }
 
-        /** A new match clears it, so last round's screens cannot be reopened in this one. */
         @Test
         void beginningAgainDiscardsTheOldScreens() {
             ScoreOwner subject = owner("subject");
@@ -243,7 +224,6 @@ class ResultCeremonyTest {
         }
     }
 
-    /** Enough of a Score Owner to be walked and keyed; nothing here is exercised. */
     private record StubOwner(String name) implements ScoreOwner {
 
         @Override

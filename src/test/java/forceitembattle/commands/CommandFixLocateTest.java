@@ -28,19 +28,8 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /fixlocate}: getting rid of a locator boss bar that has outlived its usefulness.
- *
- * <p>The interesting part is what happens with no argument, because the answer depends on how many
- * locators are running: exactly one is dismissed outright, and several produce a picker instead of
- * a guess. Dismissing an arbitrary one of several is the failure mode, and it is silent — the
- * player sees a locator go away and cannot tell it was the wrong one.
- *
- * <p>The picker's own buttons run {@code /fixlocate <id>}, so the explicit form is the same code
- * path a click takes. That form matches on either the id or the structure's display name, which is
- * what makes a typed {@code /fixlocate Trial Chambers} work alongside the clicked
- * {@code /fixlocate trial_chamber}.
- */
+// With no argument, one locator is dismissed outright and several produce a picker; guessing would fail silently.
+// The picker's buttons run /fixlocate <id>, which matches either the id or the display name.
 class CommandFixLocateTest {
 
     private ServerMock server;
@@ -118,7 +107,6 @@ class CommandFixLocateTest {
     @Nested
     class WithNoArgument {
 
-        /** One running locator is unambiguous, so it goes without asking. */
         @Test
         void theOnlyLocatorIsDismissedOutright() {
             PlayerMock player = join("Understudy1");
@@ -130,7 +118,6 @@ class CommandFixLocateTest {
             assertSaid(player, "Trial Chambers");
         }
 
-        /** Several is ambiguous, and guessing is the failure mode. */
         @Test
         void severalProduceAPickerRatherThanAGuess() {
             PlayerMock player = join("Understudy1");
@@ -161,7 +148,6 @@ class CommandFixLocateTest {
             verify(locators).dismiss(player, "ancient_city");
         }
 
-        /** The display name works too, which is what makes a typed name usable. */
         @Test
         void aStructureNameIsDismissed() {
             PlayerMock player = join("Understudy1");
@@ -182,7 +168,6 @@ class CommandFixLocateTest {
             verify(locators).dismiss(player, "trial_chamber");
         }
 
-        /** A name that matches nothing running says so and then offers the picker. */
         @Test
         void anUnmatchedNameFallsBackToThePicker() {
             PlayerMock player = join("Understudy1");
@@ -264,7 +249,6 @@ class CommandFixLocateTest {
                     command.onTabComplete(player, null, "fixlocate", new String[]{"anc"}));
         }
 
-        /** The console has no locators, so it is offered nothing rather than everyone's. */
         @Test
         void theConsoleIsOfferedNothing() {
             assertTrue(command.onTabComplete(server.getConsoleSender(), null, "fixlocate",

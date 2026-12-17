@@ -39,7 +39,7 @@ public class SeedPool {
 
         File manifest = new File(this.dir, "manifest.txt");
         if (!this.dir.isDirectory() || !manifest.isFile()) {
-            this.plugin.getLogger().warning("[seeds] '" + this.dir.getPath()
+            this.plugin.getLogger().info("[seeds] '" + this.dir.getPath()
                     + "' or its manifest.txt is missing — /reset <biome> disabled.");
             return;
         }

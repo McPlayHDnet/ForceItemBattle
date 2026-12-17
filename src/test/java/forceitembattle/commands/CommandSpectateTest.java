@@ -18,23 +18,8 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /spectate}: leaving spectator mode once the round is over.
- *
- * <p>Its own description says "Toggle gamemode spectator", and it does not toggle. There is one
- * branch and it only runs when the player <em>is</em> already spectating, so the command can take
- * you out of spectator but never put you in; run by anyone else it silently does nothing at all.
- * That is recorded here rather than corrected, because which of the two the server actually wants
- * is not a question the tests get to answer — the round-end flow puts players into spectator
- * itself, so a one-way exit may well be the intent and the description the thing that is wrong.
- * If a real toggle is added, {@link #someoneNotSpectatingIsSilentlyIgnored} is the test that
- * changes.
- *
- * <p>The other half is the phase gate, which is the only thing standing between a player and
- * creative mode mid-round. It used to ask the clock instead: {@code getTimeLeft() > 0} is
- * {@code !isEndGame()} written in terms of a counter, and the counter is loaded from config before
- * a round has been played and frozen above zero during a pause.
- */
+// The command only takes a spectator out of spectator, never in, despite its "Toggle" description. Recorded, not
+// endorsed; if a real toggle is added, someoneNotSpectatingIsSilentlyIgnored changes. The phase gate blocks creative mid-round.
 class CommandSpectateTest {
 
     private ServerMock server;
@@ -85,10 +70,7 @@ class CommandSpectateTest {
         assertSaid(player, "no longer");
     }
 
-    /**
-     * The half the description promises and the command does not do. Recorded, not endorsed: see
-     * the class note.
-     */
+    /** Recorded, not endorsed: see the class note. */
     @Test
     void someoneNotSpectatingIsSilentlyIgnored() {
         PlayerMock player = join("Understudy1", GameMode.SURVIVAL);
@@ -101,7 +83,6 @@ class CommandSpectateTest {
         assertTrue(screenOf(player).isEmpty(), "and nothing is said about it either");
     }
 
-    /** The gate: nobody escapes into creative while the round is still on. */
     @Test
     void midRoundItIsRefused() {
         PlayerMock player = join("Understudy1", GameMode.SPECTATOR);
@@ -113,10 +94,7 @@ class CommandSpectateTest {
         assertEquals(GameMode.SPECTATOR, player.getGameMode());
     }
 
-    /**
-     * A pause is not the end of a round. The clock stops there and stays above zero, so the old
-     * counter gate agreed by accident; the phase says so directly.
-     */
+    /** The clock stops above zero during a pause, so a counter-based gate would agree only by accident. */
     @Test
     void aPauseIsNotTheEnd() {
         PlayerMock player = join("Understudy1", GameMode.SPECTATOR);
@@ -127,10 +105,7 @@ class CommandSpectateTest {
         assertEquals(GameMode.SPECTATOR, player.getGameMode());
     }
 
-    /**
-     * And neither is the lobby. Before any round has been played the clock holds the configured
-     * duration, which is where the counter and the phase actually disagreed.
-     */
+    /** Before any round the clock holds the configured duration, which is where a counter gate and the phase disagree. */
     @Test
     void beforeAnyRoundItIsRefused() {
         PlayerMock player = join("Understudy1", GameMode.SPECTATOR);

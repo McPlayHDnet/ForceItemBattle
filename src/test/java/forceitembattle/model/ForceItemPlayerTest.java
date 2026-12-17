@@ -13,13 +13,7 @@ import org.bukkit.Material;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * The two accessor families on {@link ForceItemPlayer}.
- *
- * The whole point of the split is that {@code active*} follows the team when there is one and the
- * plain accessors never do. A mistake either way is silent — the wrong number goes on a scoreboard
- * or into a stats row, nothing throws — so both directions are pinned here.
- */
+/** {@code active*} follows the team when there is one and the plain accessors never do; a mistake either way is silent. */
 class ForceItemPlayerTest {
 
     private static final Material OWN = Material.DIRT;
@@ -62,11 +56,7 @@ class ForceItemPlayerTest {
             assertEquals(1_000L, player.activeItemAssignedAt());
         }
 
-        /**
-         * Whether this player has a team is a fact about the player, not the setting. Asking
-         * {@code isSettingEnabled(TEAM)} and then dereferencing {@code currentTeam()} throws for a
-         * player who joined during the countdown: they hold a roster spot and no team.
-         */
+        /** Asking {@code isSettingEnabled(TEAM)} then dereferencing {@code currentTeam()} throws for a countdown joiner with no team. */
         @Test
         void aParticipantWithNoTeamIsSoloWhateverTheRoundWasConfiguredFor() {
             ForceItemPlayer player = solo();
@@ -192,10 +182,7 @@ class ForceItemPlayerTest {
             assertSame(alice, bob.teammate().orElseThrow());
         }
 
-        /**
-         * An odd player count leaves someone alone in a team. They are "in a team" for every read,
-         * but have no teammate — which is what suppresses their member/team stat writes.
-         */
+        /** An odd player count leaves someone alone in a team: "in a team" for every read, but no teammate, so no member/team stat writes. */
         @Test
         void aOnePersonTeamHasNoTeammate() {
             ForceItemPlayer lonely = solo();
@@ -207,10 +194,6 @@ class ForceItemPlayerTest {
         }
     }
 
-    /**
-     * The family split above pins <em>what</em> each accessor returns; these pin <em>how</em> the
-     * {@link ScoreOwner} behind it is chosen.
-     */
     @Nested
     class Routing {
 
@@ -231,11 +214,7 @@ class ForceItemPlayerTest {
             assertSame(team, player.scoreOwner());
         }
 
-        /**
-         * Leaving a team restores the player's own values untouched. Under the old field-based
-         * design this fell out of the ternaries for free; now that ownership is a reference, the
-         * SoloScore has to be retained rather than rebuilt, and nothing else pins that.
-         */
+        /** Ownership is a reference now, so the SoloScore must be retained rather than rebuilt, and nothing else pins that. */
         @Test
         void leavingATeamRestoresTheOwnValuesUnchanged() {
             ForceItemPlayer player = solo();
@@ -258,13 +237,7 @@ class ForceItemPlayerTest {
             assertEquals(1, team.foundItems().size());
         }
 
-        /**
-         * The hazard the old javadoc warned about, now only reachable from inside this package.
-         * Writing a player's own values while they sit on a team still updates a copy nobody reads
-         * — that has not changed and is not a bug — but no caller outside {@code model/} can do it
-         * any more, because every one of them now addresses the {@link ScoreOwner}. If this test
-         * ever stops compiling from outside the package, the seal has been broken.
-         */
+        /** Writing own values while on a team updates a copy nobody reads; only {@code model/} can, so this must not compile outside it. */
         @Test
         void writingTheOwnValuesWhileOnATeamLeavesTheActiveOnesAlone() {
             ForceItemPlayer player = solo();

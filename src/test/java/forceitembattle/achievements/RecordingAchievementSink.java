@@ -55,7 +55,6 @@ final class RecordingAchievementSink implements AchievementSink {
         this.resets.add(playerUuid);
     }
 
-    /** Which achievements this player was granted, in order. */
     List<Achievements> granted(UUID player) {
         return this.unlocks.stream()
                 .filter(unlock -> unlock.player().equals(player))

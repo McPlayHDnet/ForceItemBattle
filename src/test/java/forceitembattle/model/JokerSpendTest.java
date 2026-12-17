@@ -13,28 +13,16 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * What a skip costs, and what the button should read afterwards.
- *
- * <p><b>Headless.</b> Nothing here builds an {@code ItemStack}, which is the point: this arithmetic
- * used to live inside a click handler, behind the {@code ItemStack} wall
- * {@code HeadlessBoundaryTest} documents, and had no test at all.
- *
- * <p>The rule it hides is easy to state and easy to get backwards: <b>in a team game the pool is
- * shared, so a member's stack loses only the one they spent; solo, the stack size <em>is</em> the
- * remaining count.</b> Reversed, a team member's button shows the whole team's pool, or a solo
- * player's skips quietly multiply.
- */
+// In a team game the pool is shared, so a member's stack loses only the one spent; solo, the stack size is the count.
+// Reversed, a member's button shows the whole team's pool, or a solo player's skips multiply.
 class JokerSpendTest {
 
-    /** A roster entry over a mocked player — nothing here touches the player at all. */
     private static ForceItemPlayer solo(int jokers) {
         Player player = mock(Player.class);
         when(player.getUniqueId()).thenReturn(UUID.randomUUID());
         return new ForceItemPlayer(player, Material.DIAMOND, jokers, 0);
     }
 
-    /** Two players sharing one Score Owner, so the pool is the team's. */
     private static ForceItemPlayer inATeamOf(int pool) {
         ForceItemPlayer first = solo(0);
         ForceItemPlayer second = solo(0);
@@ -59,10 +47,7 @@ class JokerSpendTest {
             assertEquals(2, player.activeJokers(), "and the pool agrees with the button");
         }
 
-        /**
-         * The half that would be wrong if the branch were reversed: the team's pool is 6 but this
-         * member is only holding 3 of them, and spending one must leave them holding 2 — not 5.
-         */
+        /** The team's pool is 6 but this member holds 3, so spending one leaves 2, not 5. */
         @Test
         @DisplayName("team: the stack loses one, it does not become the pool")
         void teamStackLosesExactlyOne() {
@@ -85,7 +70,6 @@ class JokerSpendTest {
             assertEquals(0, spent.stackAmount(), "zero means remove the button");
         }
 
-        /** A team member holding their last one, while the team still has more. */
         @Test
         void aTeamMembersLastShareEmptiesTheirStackButNotThePool() {
             ForceItemPlayer member = inATeamOf(4);
@@ -149,11 +133,7 @@ class JokerSpendTest {
             assertEquals(3, player.activeJokers(), "a refusal must never cost a joker");
         }
 
-        /**
-         * The ordering, which used to be an implicit consequence of statement order in a click
-         * handler: an empty pool beats an absent stack, so someone with neither is told they are out
-         * of skips and has the dead button stripped, rather than being ignored.
-         */
+        /** An empty pool beats an absent stack, so someone with neither is told they are out and has the dead button stripped. */
         @Test
         @DisplayName("no jokers and no stack: exhausted wins, so the dead button is stripped")
         void anEmptyPoolBeatsAnAbsentStack() {
@@ -164,7 +144,6 @@ class JokerSpendTest {
         }
     }
 
-    /** What a carried vote costs its initiator: the charge, and nothing handed over. */
     @Nested
     class ChargingForAVote {
 
@@ -188,11 +167,7 @@ class JokerSpendTest {
             assertEquals(5, member.activeJokers());
         }
 
-        /**
-         * <b>Recorded, not endorsed.</b> {@code spendJoker} floors at zero, so a vote by someone with
-         * no jokers left costs nothing and still succeeds — a vote anyone can spam. Refusing it is a
-         * {@code /voteskip} rule and a product decision, not this module's.
-         */
+        /** Recorded, not endorsed: {@code spendJoker} floors at zero, so an exhausted initiator's vote is free; refusing it is a product decision. */
         @Test
         void anExhaustedInitiatorIsNotRefused() {
             ForceItemPlayer player = solo(0);

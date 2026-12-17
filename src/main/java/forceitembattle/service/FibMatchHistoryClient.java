@@ -74,8 +74,6 @@ public class FibMatchHistoryClient implements MatchSink {
         });
     }
 
-    // --- the read side, in the game's words --------------------------------------------------
-
     /** This player's collection, keyed by item name. */
     public void foundItems(UUID playerUuid, Consumer<Map<String, CollectedItem>> onSuccess,
                            Consumer<ApiException> onError) {

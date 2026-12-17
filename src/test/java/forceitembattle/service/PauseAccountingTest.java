@@ -5,13 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/**
- * Subtracting paused time from an item's find window.
- *
- * Item durations are wall-clock deltas between hand-ins, so without this a pause between two
- * hand-ins counts as time spent searching — a 22-minute pause once turned a single item into a
- * 30-minute "timesink" that never happened, and put it top of the match stats.
- */
+/** Durations are wall-clock deltas between hand-ins, so without this a pause counts as time spent searching. */
 class PauseAccountingTest {
 
     private static List<long[]> pauses(long... bounds) {
@@ -65,10 +59,7 @@ class PauseAccountingTest {
         assertEquals(0, MatchHistoryReporter.pausedMillisWithin(pauses(0, 60_000), 5_000, 5_000));
     }
 
-    /**
-     * The recorded pauses are wall-clock and a match can outlive a clock adjustment, so a window
-     * that runs backwards must not produce a negative subtraction.
-     */
+    /** Recorded pauses are wall-clock and a match can outlive a clock adjustment. */
     @Test
     void aBackwardsWindowSubtractsNothing() {
         assertEquals(0, MatchHistoryReporter.pausedMillisWithin(pauses(0, 60_000), 9_000, 1_000));
@@ -91,7 +82,6 @@ class PauseAccountingTest {
                 "expected the recorded pause to be subtracted, got " + paused + "ms");
     }
 
-    /** beginMatch clears anything the previous round recorded. */
     @Test
     void beginMatchDiscardsEarlierPauses() throws Exception {
         MatchHistoryReporter reporter = new MatchHistoryReporter(null, null, null, null);

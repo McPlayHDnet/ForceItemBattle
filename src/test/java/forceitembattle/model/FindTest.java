@@ -11,16 +11,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 
-/**
- * That a back-to-back's odds survive the trip from the event to the find.
- *
- * <p>This is the seam the "null rarity" bug lived on. A chain is detected when the next item is
- * <em>handed out</em>, so {@code BackToBackManager} computes the odds a tick before the event that
- * records that item exists. The resolver used to take the odds returned by the <em>current</em>
- * find's {@code handleAfterFind} instead, which is the number for the item after this one — so every
- * item wore its successor's rarity, and the last link of a chain, having no successor, wore none.
- * A single back-to-back is a chain of one, which is why it vanished from the website entirely.
- */
+// The odds are computed when the next item is handed out, a tick before the event that records it; taking them from
+// the current find's handleAfterFind instead gave every item its successor's rarity and dropped lone back-to-backs.
 class FindTest {
 
     @Test

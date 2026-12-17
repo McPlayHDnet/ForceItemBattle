@@ -14,17 +14,7 @@ import java.util.Set;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 
-/**
- * {@link CollectionCategory}, whose correctness is entirely a matter of <em>declaration order</em>.
- *
- * <p>{@code categoryOf} returns the first category whose predicate accepts the material, so an
- * earlier entry shadows a later one. Two ordering rules are written in the source as MUST and were
- * enforced by nothing: {@code OTHER} has to stay last, and the {@code UTILITY} catch-all has to sit
- * just before it. Either one broken puts items in the wrong bucket of the collection book, or
- * removes a whole category from it, and nothing else would say so.
- *
- * <p>Categorisation is a pure function of the material name, so this class boots no server.
- */
+// categoryOf returns the first match, so order matters: OTHER must stay last and the UTILITY catch-all just before it.
 class CollectionCategoryTest {
 
     @Test
@@ -44,11 +34,7 @@ class CollectionCategoryTest {
         assertSame(CollectionCategory.CUSTOM_ITEMS, values[values.length - 2]);
     }
 
-    /**
-     * Every material lands somewhere, so nothing can fall out of the book. Legacy materials are
-     * skipped: pre-1.13 aliases that need {@code Bukkit.getUnsafe()} to resolve at all, and the
-     * catalogue is built from the register table, which contains none of them.
-     */
+    /** Legacy materials are skipped: they need {@code Bukkit.getUnsafe()} and the register table contains none. */
     @Test
     void everyMaterialGetsACategory() {
         for (Material material : Material.values()) {
@@ -59,10 +45,7 @@ class CollectionCategoryTest {
         }
     }
 
-    /**
-     * A category whose materials are all claimed by an earlier predicate can never be returned, so it
-     * renders as an empty page while looking correct in the source.
-     */
+    /** A category fully shadowed by earlier predicates renders as an empty page. */
     @Test
     void everyCategoryIsReachableBySomeMaterial() {
         Map<CollectionCategory, Material> firstMatch = new EnumMap<>(CollectionCategory.class);
@@ -80,10 +63,7 @@ class CollectionCategoryTest {
                 "these categories are shadowed by an earlier one and would render empty: " + unreachable);
     }
 
-    /**
-     * A custom item beats whatever its base material would otherwise sort as — checked before the
-     * loop precisely because {@code CUSTOM_ITEMS} is declared late so it renders last in the book.
-     */
+    /** Checked explicitly because {@code CUSTOM_ITEMS} is declared late so it renders last in the book. */
     @Test
     void aCustomItemBeatsItsBaseMaterialsCategory() {
         for (CustomMaterials custom : CustomMaterials.values()) {
@@ -96,11 +76,7 @@ class CollectionCategoryTest {
         }
     }
 
-    /**
-     * The deliberate exception: two custom items share their material with a real force item, so
-     * {@code CustomMaterials.BY_MATERIAL} excludes them and the base material keeps its ordinary
-     * category — a brush is filed under tools, not swallowed into the custom page.
-     */
+    /** Two custom items share their material with a real force item, so the base material keeps its own category. */
     @Test
     void anItemSharingItsMaterialWithAPoolItemKeepsItsOwnCategory() {
         assertSame(null, CustomMaterials.byMaterial(Material.BRUSH),
@@ -185,7 +161,6 @@ class CollectionCategoryTest {
                 Material.YELLOW_POPLAR_LEAVES, Material.RED_SHRUB, Material.SHELF_MUSHROOM);
     }
 
-    /** Slab and stair variants follow the block they are cut from, not the Utility catch-all. */
     @Test
     void concreteVariantsStayWithConcrete() {
         assertCategory(CollectionCategory.CLAY_BLOCKS,

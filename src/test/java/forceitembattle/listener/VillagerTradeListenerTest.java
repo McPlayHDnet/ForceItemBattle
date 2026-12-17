@@ -23,21 +23,8 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.VillagerMock;
 
-/**
- * The two custom villager offers: the cleric's Eye of Antimatter and the cartographer's Sulfur
- * Locator.
- *
- * <p><b>This module had no test file at all</b>, and could not have had one: every path in it —
- * all three handlers — hands its work to {@code Scheduler.runLaterSync(…, 1L)}, one tick later, so
- * that vanilla has finished writing the offer list before it is replaced. With the scheduler
- * undrivable from a test, calling a handler did nothing observable and there was nothing to assert.
- * {@link ListenerTestBase#tick} is the whole reason this file exists.
- *
- * <p>The cartographer roll is a 30% draw from {@code ThreadLocalRandom}, which a test cannot pin
- * without owning the source of randomness. So {@link Cartographer} asserts the invariants that hold
- * <em>either way</em> — chiefly that the villager is marked as decided win or lose, which is what
- * stops it being re-rolled on every chunk load until it wins.
- */
+// Every handler defers by a tick so vanilla finishes writing the offer list first; ListenerTestBase#tick drives that.
+// The cartographer roll is a 30% ThreadLocalRandom draw, so only the either-way invariants are asserted.
 class VillagerTradeListenerTest extends ListenerTestBase {
 
     private VillagerTradeListener listener;
@@ -49,7 +36,6 @@ class VillagerTradeListenerTest extends ListenerTestBase {
         this.listener = new VillagerTradeListener(this.plugin);
     }
 
-    /** The marker the cartographer roll writes, namespaced under the plugin the listener holds. */
     private NamespacedKey rolledKey() {
         return new NamespacedKey(this.plugin, "cartographer_trade_rolled");
     }
@@ -61,7 +47,7 @@ class VillagerTradeListenerTest extends ListenerTestBase {
         return villager;
     }
 
-    /** One ordinary offer, so the list is not empty — an empty list means "not generated yet". */
+    /** One ordinary offer, so the list is not empty: an empty list means "not generated yet". */
     private static MerchantRecipe someVanillaOffer() {
         MerchantRecipe recipe = new MerchantRecipe(new ItemStack(Material.MAP), 4);
         recipe.addIngredient(new ItemStack(Material.EMERALD, 1));
@@ -98,7 +84,6 @@ class VillagerTradeListenerTest extends ListenerTestBase {
             assertTrue(offersEyeOfAntimatter(cleric));
         }
 
-        /** Last in the list, so it reads as the offer the new level just unlocked. */
         @Test
         void andItIsTheLastOffer() {
             VillagerMock cleric = villager(Villager.Profession.CLERIC, 2);
@@ -122,11 +107,7 @@ class VillagerTradeListenerTest extends ListenerTestBase {
             assertFalse(offersEyeOfAntimatter(cleric), "the offer starts at apprentice");
         }
 
-        /**
-         * Whether the offer is already present is read off the offer list rather than a marker, so
-         * running twice must not add it twice. A cured or re-professioned villager regenerates its
-         * trades, which is why a marker would be wrong here.
-         */
+        /** Presence is read off the offer list, not a marker, because a cured or re-professioned villager regenerates trades. */
         @Test
         void runningTwiceDoesNotDuplicateTheOffer() {
             VillagerMock cleric = villager(Villager.Profession.CLERIC, 2);
@@ -154,7 +135,6 @@ class VillagerTradeListenerTest extends ListenerTestBase {
             assertFalse(offersEyeOfAntimatter(farmer));
         }
 
-        /** The handler schedules; nothing has happened when it returns. */
         @Test
         void nothingHappensUntilTheNextTick() {
             VillagerMock cleric = villager(Villager.Profession.CLERIC, 2);
@@ -179,11 +159,7 @@ class VillagerTradeListenerTest extends ListenerTestBase {
             return villager.getPersistentDataContainer().has(rolledKey(), PersistentDataType.BYTE);
         }
 
-        /**
-         * The draw is 30%, so whether the offer appears is not assertable — but that the villager is
-         * <em>marked as decided</em> is, and it is the load-bearing half: without it a cartographer
-         * that lost the roll would be re-rolled on every chunk load until it won.
-         */
+        /** Without the marker, a cartographer that lost the roll would be re-rolled on every chunk load until it won. */
         @Test
         @DisplayName("is marked as decided whether the roll won or lost")
         void isMarkedDecidedEitherWay() {

@@ -5,8 +5,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.Bukkit;
@@ -14,16 +12,9 @@ import org.bukkit.Bukkit;
 /** The world can't be deleted while the server holds it, so the work runs from a shutdown hook during restart. */
 public final class WorldReset {
 
-    /** Where the datapack zip ships, i.e. the plugin's own data folder. */
-    private final File dataFolder;
-
-    public WorldReset(File dataFolder) {
-        this.dataFolder = dataFolder;
-    }
-
     /** The seed is written before the delete, so a failed delete still boots, on the old seed. */
     public void scheduleReset(Long seed) {
-        File world = Bukkit.getWorlds().getFirst().getWorldFolder().toPath().normalize().toFile();
+        File world = Bukkit.getServer().getLevelDirectory().toFile();
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             try {
                 writeLevelSeed(seed == null ? "" : Long.toString(seed));
@@ -33,15 +24,13 @@ public final class WorldReset {
             }
 
             try {
-                if (world.exists()) {
-                    FileUtils.deleteDirectory(world);
-                    System.out.println("[FIB] World deleted successfully.");
+                if (!isSafeToDelete(world.toPath(), Path.of(""))) {
+                    System.out.println("[FIB] Not deleting " + world.getAbsolutePath()
+                            + ": it has no level.dat or contains the server folder. Check level-name in server.properties.");
+                    return;
                 }
-
-                world.mkdirs();
-                new File(world, "datapacks").mkdirs();
-                this.copyDatapack(world, "FIB_Worldgen");
-                System.out.println("[FIB] Datapack copied.");
+                FileUtils.deleteDirectory(world);
+                System.out.println("[FIB] World deleted successfully.");
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -50,25 +39,16 @@ public final class WorldReset {
         Bukkit.restart();
     }
 
-    private void copyDatapack(File world, String datapackName) {
-        try {
-            Path sourceDirectory = Paths.get(this.dataFolder + "/" + datapackName + ".zip");
-            Path destinationDirectory = Paths.get(world + "/datapacks/" + datapackName + ".zip");
+    /**
+     * Safety net for the delete: the folder must contain a level.dat and must not be
+     * the server folder or a parent of it (as with level-name=. or level-name=..).
+     */
+    static boolean isSafeToDelete(Path levelDirectory, Path serverDirectory) throws IOException {
+        if (!Files.isRegularFile(levelDirectory.resolve("level.dat"))) return false;
 
-            Files.walk(sourceDirectory)
-                    .forEach(source -> {
-                        try {
-                            Path destination = destinationDirectory.resolve(sourceDirectory.relativize(source));
-                            Files.copy(source, destination, StandardCopyOption.REPLACE_EXISTING);
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                        }
-                    });
-
-            System.out.println("Directory copied successfully.");
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        Path level = levelDirectory.toRealPath();
+        Path server = serverDirectory.toRealPath();
+        return !server.startsWith(level);
     }
 
     /** Rewrites the {@code level-seed} line in place, appending it when the file has none. */

@@ -24,18 +24,6 @@ import org.bukkit.Material;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * The achievement rules driven by a find.
- *
- * <p>These are counters and streaks over a progress tracker — pure arithmetic, and the reason the
- * seam was worth cutting. Until {@code check} stopped taking a {@code ForceItemBattle}, exercising
- * any of them meant standing up 23 managers, so none of them was tested and the package's rules
- * were only ever verified by playing.
- *
- * <p>What is pinned here is mostly <em>what breaks a streak</em>. Every one of these handlers has a
- * different answer, none of them was written down, and the differences are invisible at the call
- * site because the manager drives them all through the same interface.
- */
 class FoundItemHandlersTest {
 
     @Nested
@@ -95,7 +83,6 @@ class FoundItemHandlersTest {
                     "the run restarted, so one stone is not yet two");
         }
 
-        /** A skip breaks the run without even looking at what was skipped. */
         @Test
         void aSkipBreaksTheRun() {
             ForceItemPlayer alice = participant("a");
@@ -164,7 +151,6 @@ class FoundItemHandlersTest {
             assertTrue(handler.check(backToBack(alice, Material.STONE), progress, alice, world));
         }
 
-        /** An ordinary find breaks the chain even on the same material. */
         @Test
         void anOrdinaryFindBreaksTheChain() {
             ForceItemPlayer alice = participant("a");
@@ -192,10 +178,6 @@ class FoundItemHandlersTest {
             assertTrue(handler.check(found(alice, Material.STONE), progress, alice, world));
         }
 
-        /**
-         * The one handler that asks the world anything: a dimension-scoped counter only counts
-         * items the pool can hand out in that dimension.
-         */
         @Test
         void aDimensionCounterOnlyCountsThatDimensionsItems() {
             ForceItemPlayer alice = participant("a");
@@ -248,10 +230,6 @@ class FoundItemHandlersTest {
             assertFalse(handler.check(skipped(alice, Material.OAK_LOG), progress, alice, world));
         }
 
-        /**
-         * A windowed skip counts only if the item was held for less than the window. The clock is
-         * the world's, so this is assertable by moving a number rather than by waiting.
-         */
         @Test
         void aWindowedSkipCountsOnlyInsideItsWindow() {
             ForceItemPlayer alice = participant("a");
@@ -282,11 +260,7 @@ class FoundItemHandlersTest {
         }
     }
 
-    /**
-     * Two handlers never grant anything mid-round — they only accumulate, and the game-end pass
-     * reads the tally. A test is the only way to see that, because returning false forever looks
-     * identical to being broken.
-     */
+    /** These two only accumulate for the game-end pass, so never granting mid-round is correct. */
     @Nested
     class EvaluatedAtGameEnd {
 

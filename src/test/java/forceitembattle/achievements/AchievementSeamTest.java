@@ -18,13 +18,7 @@ import java.util.List;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 
-/**
- * That an achievement rule's interface stays narrow.
- *
- * <p>Taking a {@link ForceItemBattle} in {@code check} makes every rule's real interface every
- * manager and puts the package behind a running server. Reintroducing it is one edit that nothing
- * else would fail on, which is what the first test here is for.
- */
+/** Taking a ForceItemBattle in {@code check} would put the package behind a running server, and nothing else would fail. */
 class AchievementSeamTest {
 
     @Test
@@ -46,7 +40,6 @@ class AchievementSeamTest {
         assertEquals(40, new FakeAchievementWorld().clock(5400, 5360).elapsedSeconds());
     }
 
-    /** Most handlers are pure logic over their progress tracker and ask the world nothing. */
     @Test
     void aRuleThatNeedsNothingIsToldNothing() {
         ForceItemPlayer alice = participant("a");
@@ -71,10 +64,6 @@ class AchievementSeamTest {
                 "the streak restarts after a skip, so one b2b is not yet two");
     }
 
-    /**
-     * A trade only counts against one of the round's own wandering traders. The handler asks the
-     * world; nothing about a villager reaches it.
-     */
     @Test
     void tradingAsksTheWorldWhoIsTrading() {
         ForceItemPlayer alice = participant("a");

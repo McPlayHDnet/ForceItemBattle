@@ -13,14 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@link PvPListener}'s outermost gate: <b>nothing takes damage unless the round is running</b>.
- *
- * <p>This is what makes a pause genuinely safe. Players are pinned to their block by
- * {@code GameRulesListener}, locked out of every inventory action by {@code PreGameLockListener},
- * and — here — cannot be hurt at all. A player standing in lava when {@code /pause} is typed does
- * not burn, so a death during a pause cannot happen and nothing downstream has to cope with one.
- */
+/** Nothing takes damage unless the round is running, so a death during a pause cannot happen. */
 class PvPListenerTest extends ListenerTestBase {
 
     private PvPListener listener;
@@ -36,7 +29,6 @@ class PvPListenerTest extends ListenerTestBase {
                 4.0);
     }
 
-    /** The pause specifically — the case that matters and the one this class exists to state. */
     @Test
     void nothingCanBeHurtWhilePaused() {
         phase(GameState.PAUSED_GAME);
@@ -59,7 +51,6 @@ class PvPListenerTest extends ListenerTestBase {
         assertTrue(event.isCancelled(), state + " must not allow damage");
     }
 
-    /** Every cause, not just the ones with special handling further down the method. */
     @ParameterizedTest
     @EnumSource(value = EntityDamageEvent.DamageCause.class,
             names = {"LAVA", "FIRE", "FIRE_TICK", "FALL", "DROWNING", "STARVATION", "VOID"})

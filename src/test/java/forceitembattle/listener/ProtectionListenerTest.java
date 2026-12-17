@@ -21,13 +21,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@link ProtectionListener}, and specifically the pause.
- *
- * <p>Six of the nine protection gates {@code return} rather than refusing, so gating them on
- * {@code roundRunning()} switches protection off while the Minecraft world keeps ticking. They must
- * ask {@code roundInProgress()}.
- */
+/** Six of the nine gates return rather than refuse, so they must ask {@code roundInProgress()} or a pause switches protection off. */
 class ProtectionListenerTest extends ListenerTestBase {
 
     private ProtectionManager protection;
@@ -45,7 +39,6 @@ class ProtectionListenerTest extends ListenerTestBase {
         return new BlockBreakEvent(block, player);
     }
 
-    /** Outside a round nothing may be broken at all — this gate cancels rather than skipping. */
     @ParameterizedTest
     @EnumSource(value = GameState.class, names = {"PRE_GAME", "STARTING", "END_GAME"})
     void breakingIsRefusedOutrightOutsideARound(GameState state) {
@@ -80,10 +73,7 @@ class ProtectionListenerTest extends ListenerTestBase {
         assertTrue(event.isCancelled());
     }
 
-    /**
-     * A pause stops this plugin's clock, not the world's, so protection has to keep applying. If this
-     * gate ever reverts to {@code roundRunning()}, the check is skipped for the whole pause.
-     */
+    /** A pause stops this plugin's clock, not the world's; if this gate reverts to {@code roundRunning()}, protection lapses. */
     @Test
     void protectionStillApplyDuringAPause() {
         phase(GameState.PAUSED_GAME);
@@ -96,7 +86,6 @@ class ProtectionListenerTest extends ListenerTestBase {
         verify(protection).mayBreak(any(), any(), any());
     }
 
-    /** And the paused round is still a round, so an unprotected block is not refused outright. */
     @Test
     void aPermittedBreakDuringAPauseIsDecidedByProtectionNotByThePhase() {
         phase(GameState.PAUSED_GAME);

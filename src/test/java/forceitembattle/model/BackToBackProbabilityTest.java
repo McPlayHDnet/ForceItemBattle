@@ -8,15 +8,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * How unlikely a chain was, and how that number is printed.
- *
- * <p><b>Headless, and that is the whole point of the move.</b> All of this lived inside
- * {@code BackToBackManager}, welded to {@code player.getInventory()} and
- * {@code backpacks.getTeamBackpack(...)}, so none of it was reachable — including
- * {@code formatPercent}, seventeen lines of leading-zero arithmetic that decide how many decimal
- * places a very long chain prints with, and the least-defended code in the file.
- */
 class BackToBackProbabilityTest {
 
     private static double percentOf(int owned, int pool, int streak) {
@@ -32,14 +23,12 @@ class BackToBackProbabilityTest {
             assertEquals(50.0, percentOf(500, 1000, 1), 0.0001);
         }
 
-        /** Each extra link multiplies: half, then a quarter, then an eighth. */
         @Test
         void eachLinkCompounds() {
             assertEquals(25.0, percentOf(500, 1000, 2), 0.0001);
             assertEquals(12.5, percentOf(500, 1000, 3), 0.0001);
         }
 
-        /** Owning more distinct materials than the pool holds is possible; the odds cap at 100%. */
         @Test
         void owningMoreThanThePoolCapsAtCertain() {
             assertEquals(100.0, percentOf(1500, 1000, 4), 0.0001);
@@ -50,11 +39,7 @@ class BackToBackProbabilityTest {
             assertEquals(0.0, percentOf(0, 1000, 1), 0.0001);
         }
 
-        /**
-         * An empty pool is reachable when the settings exclude every item. The raw division gives
-         * {@code Infinity} or {@code NaN}, which survived {@code Math.min} and {@code Math.pow} and
-         * printed as a garbage percentage, because nothing downstream checks.
-         */
+        /** Reachable when the settings exclude every item; the raw division would print a garbage percentage. */
         @Test
         @DisplayName("an empty pool is 0%, not NaN")
         void anEmptyPoolIsZeroRatherThanNaN() {
@@ -75,11 +60,7 @@ class BackToBackProbabilityTest {
         }
     }
 
-    /**
-     * A long chain runs to a very small number, and a fixed two decimal places would print every one
-     * of them as "0%". The formatter counts the leading zeros and keeps two significant digits past
-     * them.
-     */
+    /** A fixed two decimals would print every long chain as "0%", so the formatter keeps two significant digits. */
     @Nested
     class HowItPrints {
 
@@ -126,11 +107,7 @@ class BackToBackProbabilityTest {
             assertTrue(odds.formatted().contains(odds.rarity().label()), odds.formatted());
         }
 
-        /**
-         * Being handed the same item twice running is its own tier, whatever the odds were:
-         * {@code Rarity.classify} short-circuits to {@code EXTRAORDINARY} before it looks at the
-         * probability at all.
-         */
+        /** {@code Rarity.classify} short-circuits to {@code EXTRAORDINARY} before it looks at the probability. */
         @Test
         void aRepeatOfThePreviousItemOutranksTheOdds() {
             BackToBackProbability plain = BackToBackProbability.of(500, 1000, 1, false);

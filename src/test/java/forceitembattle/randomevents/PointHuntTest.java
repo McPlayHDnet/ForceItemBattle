@@ -7,14 +7,12 @@ import forceitembattle.util.Text;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.junit.jupiter.api.Test;
 
-/** The Point Hunt tab-footer block: how long the hunt has left. */
 class PointHuntTest {
 
     private static String rendered(PointHunt hunt) {
         return PlainTextComponentSerializer.plainText().serialize(Text.of(hunt.tabFooterBlock()));
     }
 
-    /** Nothing here reaches a collaborator; the rendering under test is pure. */
     private static EventContext context() {
         return new EventContext(null, null, null, null, null);
     }
@@ -47,7 +45,6 @@ class PointHuntTest {
         assertEquals(hunt.tabFooterBlock(), hunt.tabFooterBlock());
     }
 
-    /** Events that have nothing ongoing to report contribute nothing. */
     @Test
     void otherEventsContributeNothingByDefault() {
         assertEquals("", new ItemHunt(context()).tabFooterBlock());

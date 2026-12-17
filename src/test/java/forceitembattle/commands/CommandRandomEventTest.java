@@ -24,15 +24,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /randomevent}: firing one of the timed events on demand.
- *
- * <p>Small, and worth covering for one reason: it is the only way to put a random event into a
- * known state, so the round-test harness and every manual check of an event start here. What it
- * has to get right is that an unknown name is refused before {@code trigger} is reached — and that
- * a refusal from the manager, which owns the "one event at a time" rule, reaches the player rather
- * than being swallowed into a silent no-op.
- */
+/** The only way to put a random event into a known state, so the round-test harness and manual checks start here. */
 class CommandRandomEventTest {
 
     private ServerMock server;
@@ -84,7 +76,6 @@ class CommandRandomEventTest {
         verify(events).trigger(RandomEvents.POINT_HUNT);
     }
 
-    /** With no argument, the form and the list of what can be typed. */
     @Test
     void noArgumentsListsWhatCanBeTriggered() {
         PlayerMock admin = joinOp("Admin");

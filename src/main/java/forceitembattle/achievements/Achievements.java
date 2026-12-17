@@ -26,7 +26,6 @@ import org.bukkit.block.Biome;
 @Getter
 public enum Achievements {
 
-    // OBTAIN_ITEM achievements
     ITEM_COLLECTOR("Item Collector", "Collect 40 items in one round",
             new CounterAchievementHandler(40, false, null)),
 
@@ -81,7 +80,6 @@ public enum Achievements {
     STATISTICAL_ANOMALY("Statistical Anomaly", "Get the same item assigned 5 times in a single round",
             new RepeatItemAchievementHandler(5)),
 
-    // TIME-BASED achievements
     SPEED_COLLECTOR("Speed Collector", "Collect 7 items within the first 5 minutes of the round",
             new TimeBasedAchievementHandler(7, 5 * 60, 0, 0, 0, true, false, false)),
 
@@ -103,7 +101,6 @@ public enum Achievements {
     EARLY_BIRD("Early Bird", "Be the first player to collect any item in the round",
             new TimeBasedAchievementHandler(1, 0, 0, 0, 0, false, true, true)),
 
-    // BACK-TO-BACK achievements
     BACK_TO_BACK("Back-to-Back", "Get your next required item immediately",
             new BackToBackAchievementHandler(1, false, false)),
 
@@ -137,7 +134,6 @@ public enum Achievements {
     JACKPOT("Jackpot", "Get 10 or more back-to-backs in a single game",
             CountingAchievementHandler.backToBacks(10)),
 
-    // VISIT achievements
     BIOME_HOPPER("Biome Hopper", "Visit all basic overworld biomes in one round",
             CollectionAchievementHandler.biomeHandler(Set.of(BiomeGroup.values()))),
 
@@ -157,14 +153,12 @@ public enum Achievements {
     IT_IS_BEAUTIFUL("It is beautiful", "Finish a game without leaving the Overworld",
             TallyAchievementHandler.noOverworldExit()),
 
-    // SKIP achievements
     UNLUCKY("Unlucky", "Skip 3 items in a row",
             new SkipAchievementHandler(3, true, 0)),
 
     FUCK_THIS("Fuck this", "Skip an item within 3 seconds of receiving it",
             new SkipAchievementHandler(1, false, 3)),
 
-    // ACTION achievements
     CHICOT("Chicot", "Complete a round without dying",
             TallyAchievementHandler.noDeaths()),
 
@@ -183,7 +177,6 @@ public enum Achievements {
     GOLD_GOLD_GOLD("Gold Gold Gold", "Use the Wheel of Fortune 15 times in one game",
             CountingAchievementHandler.wheelsOfFortune(15)),
 
-    // LOOT achievements
     LEGENDARY("Legendary", "Find a Legendary item in the Antimatter Depths",
             new LootAchievementHandler(1,
                     NamespacedKey.fromString("fib:antimatter_depths_storage"),
@@ -202,7 +195,6 @@ public enum Achievements {
     BELIEVER("Believer", "Find your currently needed item in a loot chest",
             new LootAchievementHandler(1, null, null, true)),
 
-    // GLOBAL achievements
     FIRST_OF_MANY("First of Many", "Play 10 games",
             new GlobalRule(GlobalStat.GAMES_PLAYED, 10)),
 
@@ -283,14 +275,12 @@ public enum Achievements {
     FEELS_FAMILIAR("Feels Familiar", "Get 5 extraordinary back-to-backs",
             new GlobalRule(GlobalStat.EXTRAORDINARY_BACK_TO_BACKS, 5)),
 
-    // COLLECTION achievement
     COLLECTOR_I("Collector I", "Collect 25% of all items", new CollectionRule(0.25)),
     COLLECTOR_II("Collector II", "Collect 50% of all items", new CollectionRule(0.50)),
     COLLECTOR_III("Collector III", "Collect 75% of all items", new CollectionRule(0.75)),
     FORCEITEMBATTLE("ForceItemBattle", "Collect every item in the game at least once",
             new CollectionRule(1.0)),
 
-    // META achievement
     COMPLETIONIST("Completionist+", "Complete every round achievement",
             new CompletionistRule(AchievementScope.ROUND)),
 

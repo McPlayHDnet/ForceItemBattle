@@ -2,25 +2,26 @@ package forceitembattle.fairplay;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import forceitembattle.commands.CommandsManager;
 import forceitembattle.commands.CustomCommand;
 import forceitembattle.commands.Precondition;
 import forceitembattle.model.GameState;
 import forceitembattle.model.RoundPhase;
-import java.lang.reflect.Constructor;
 import java.util.List;
+import java.util.Map;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
-import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.server.ServerCommandEvent;
 import org.bukkit.permissions.Permission;
 import org.bukkit.permissions.PermissionDefault;
-import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,7 +41,7 @@ class OpTransparencyListenerTest {
     private PlayerMock bystander;
 
     @BeforeEach
-    void setUp() throws ReflectiveOperationException {
+    void setUp() {
         this.server = MockBukkit.mock();
         for (String name : List.of("give", "locate", "msg", "help", "checkmods", "settings", "start")) {
             StubCommand command = new StubCommand(name, name.equals("msg") ? List.of("tell", "w") : List.of());
@@ -52,12 +53,17 @@ class OpTransparencyListenerTest {
         this.server.getPluginManager().addPermission(new Permission("minecraft.command.list", PermissionDefault.TRUE));
         this.server.getCommandMap().register("minecraft", list);
         this.server.getCommandMap().register("minecraft", new StubCommand("unguarded", List.of()));
-        Plugin plugin = MockBukkit.createMockPlugin();
-        this.server.getCommandMap().register("fib", pluginCommand("bed", plugin, new StubCustomCommand("bed", List.of())));
-        this.server.getCommandMap().register("fib", pluginCommand("skip", plugin, new StubCustomCommand("skip", List.of(Precondition.OP))));
+        StubCustomCommand bed = new StubCustomCommand("bed", List.of());
+        Map<String, CustomCommand> own = Map.of(
+                "bed", bed,
+                "forceitembattle:bed", bed,
+                "skip", new StubCustomCommand("skip", List.of(Precondition.OP))
+        );
+        CommandsManager commands = mock(CommandsManager.class);
+        when(commands.find(anyString())).thenAnswer(invocation -> own.get(invocation.<String>getArgument(0)));
         this.roundPhase = new RoundPhase();
         this.roundPhase.moveTo(GameState.MID_GAME);
-        this.listener = new OpTransparencyListener(this.roundPhase);
+        this.listener = new OpTransparencyListener(this.roundPhase, commands);
         this.op = this.server.addPlayer("Admin");
         this.op.setOp(true);
         this.bystander = this.server.addPlayer("Bystander");
@@ -114,7 +120,7 @@ class OpTransparencyListenerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/bed", "/fib:bed", "/list", "/unguarded"})
+    @ValueSource(strings = {"/bed", "/forceitembattle:bed", "/list", "/unguarded"})
     void commandsEveryoneMayRunAreNotReported(String message) {
         type(this.op, message);
 
@@ -152,14 +158,6 @@ class OpTransparencyListenerTest {
         type(this.op, "/give Admin <red>fake</red>");
 
         assertEquals("» Fair Play ┃ Admin used /give Admin <red>fake</red>", nextBroadcast());
-    }
-
-    private static PluginCommand pluginCommand(String name, Plugin owner, CommandExecutor executor) throws ReflectiveOperationException {
-        Constructor<PluginCommand> constructor = PluginCommand.class.getDeclaredConstructor(String.class, Plugin.class);
-        constructor.setAccessible(true);
-        PluginCommand command = constructor.newInstance(name, owner);
-        command.setExecutor(executor);
-        return command;
     }
 
     private static final class StubCustomCommand extends CustomCommand {

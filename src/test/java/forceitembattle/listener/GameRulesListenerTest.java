@@ -24,13 +24,6 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.entity.ZombieMock;
 
-/**
- * {@link GameRulesListener}: the rules that make a lobby a lobby and a pause a pause.
- *
- * <p>Never testable before — every one of these decisions needs a real player, a real world, or a
- * real mob, and the class held the whole plugin besides. It now holds a {@code RoundPhase} and the
- * settings.
- */
 class GameRulesListenerTest extends ListenerTestBase {
 
     private GameSettings settings;
@@ -45,7 +38,6 @@ class GameRulesListenerTest extends ListenerTestBase {
     @Nested
     class Hunger {
 
-        /** Nobody loses hunger in the lobby or during the countdown, whatever the setting says. */
         @ParameterizedTest
         @EnumSource(value = GameState.class, names = {"PRE_GAME", "STARTING"})
         void isFrozenBeforeTheRoundRuns(GameState state) {
@@ -85,11 +77,7 @@ class GameRulesListenerTest extends ListenerTestBase {
     @Nested
     class MobTargeting {
 
-        /**
-         * Mobs let go of players outside a running round — the half of the pause behaviour that
-         * stops them re-acquiring, paired with {@code Gamemanager.clearMobTargets} dropping the
-         * aggro they already had.
-         */
+        /** Pairs with {@code Gamemanager.clearMobTargets}: that drops existing aggro, this stops re-acquiring. */
         @ParameterizedTest
         @EnumSource(value = GameState.class, names = {"PRE_GAME", "STARTING", "PAUSED_GAME", "END_GAME"})
         void aMobCannotTargetAPlayerOutsideARunningRound(GameState state) {
@@ -123,10 +111,6 @@ class GameRulesListenerTest extends ListenerTestBase {
     @Nested
     class PauseFreeze {
 
-        /**
-         * A pause pins players to the block they are standing on, so they cannot walk anywhere even
-         * though the world keeps ticking around them.
-         */
         @Test
         void aPausedPlayerIsSnappedBackToTheirBlock() {
             phase(GameState.PAUSED_GAME);
@@ -142,7 +126,6 @@ class GameRulesListenerTest extends ListenerTestBase {
             assertEquals(10, event.getTo().getBlockZ());
         }
 
-        /** Vertical movement is untouched — falling and jumping in place are not walking. */
         @Test
         void aPausedPlayerMayStillMoveWithinTheirBlock() {
             phase(GameState.PAUSED_GAME);

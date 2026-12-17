@@ -9,7 +9,6 @@ import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/** When the item pools open, with no plugin, settings, timer or game manager in sight. */
 class UnlockScheduleTest {
 
     private static int minutes(int m) {
@@ -28,7 +27,6 @@ class UnlockScheduleTest {
     @Nested
     class ShortRounds {
 
-        /** Under 50 minutes the pools are spread across the round by percentage. */
         @Test
         void spreadThePoolsAcrossTheRound() {
             UnlockSchedule schedule = UnlockSchedule.forRound(45);
@@ -51,10 +49,6 @@ class UnlockScheduleTest {
     @Nested
     class LongRounds {
 
-        /**
-         * The reason the fixed schedule exists, stated as a comparison: on a 90-minute game the
-         * percentage schedule holds LATE back for 26 minutes.
-         */
         @Test
         void useFixedMarksInsteadOfHoldingLateBack() {
             assertEquals(26, UnlockSchedule.percentageBased().unlockMinute(State.LATE, minutes(90)));
@@ -115,7 +109,6 @@ class UnlockScheduleTest {
             assertNull(schedule.nextAfter(40, round, QuickieMode.DISABLED));
         }
 
-        /** A capping quickie mode looks the same as "everything is already open". */
         @Test
         void thereIsNothingNextWhenQuickieModeCapsThePools() {
             assertNull(schedule.nextAfter(0, round, QuickieMode.EARLY));
@@ -127,11 +120,7 @@ class UnlockScheduleTest {
             assertEquals(60, schedule.secondsUntilNext(minutes(4), round, QuickieMode.DISABLED));
         }
 
-        /**
-         * On the tick a pool opens it stops being "next", so the countdown hands over to the one
-         * after it rather than sitting at zero. MID opens at 5 minutes: a second before, the
-         * countdown reads 1; on the minute itself it is already counting down to LATE at 13.
-         */
+        /** On the tick a pool opens, the countdown hands over to the next one: MID opens at 5 minutes, LATE at 13. */
         @Test
         void theCountdownHandsOverOnTheTickThePoolOpens() {
             assertEquals(1, schedule.secondsUntilNext(minutes(5) - 1, round, QuickieMode.DISABLED));

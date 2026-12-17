@@ -186,8 +186,7 @@ public class ClickableItemsListener implements Listener {
         }
 
         if (GameItems.isBackpack(e.getItem())) {
-            // The team-or-own rule lives in BackpackManager, so this path and /bp cannot disagree
-            // about it. They used to: /bp always opened the solo one and broke every team round.
+            // The team-or-own rule lives in BackpackManager, so this path and /bp cannot disagree about it.
             this.backpackManager.openBackpackFor(player);
             return;
         }

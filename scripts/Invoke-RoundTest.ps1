@@ -3,23 +3,16 @@
     Plays real Force Item Battle rounds against a live server and asserts what reached FIBService.
 
 .DESCRIPTION
-    The unit suite in src/test covers rules reachable without a server. This covers the half that
-    cannot be: whether a round actually starts, whether a player is outfitted correctly, whether
-    obtaining an item registers as a find, and whether the right rows land in FIBService. Every one
-    of those crosses a process boundary, so nothing short of playing a round proves it.
-
-    Bots join through understudy-client (a headless Java-Edition client speaking the wire protocol),
-    the server is driven over RCON, and assertions read the bots' inventories and the service's REST
-    API — never chat, which the client cannot see.
+    Covers what the unit suite cannot: a round starting, players being outfitted, finds registering,
+    and the right rows landing in FIBService. Bots join through understudy-client, the server is
+    driven over RCON, and assertions read inventories and the service's REST API, never chat.
 
     -Mode solo  two bots, one round. Covers round setup, finds, and the solo stat rows.
-    -Mode team  four bots (the minimum /start accepts for teams). Covers the joker split across
-                members and, most importantly, that the shared team row is written ONCE per round
-                rather than once per member.
+    -Mode team  four bots (the minimum /start accepts for teams). Covers the joker split and that
+                the shared team row is written once per round, not once per member.
 
-    Both modes play TWO rounds in one server session on purpose. The second is a regression test:
-    RecipeManager.initRecipes used to throw "Duplicate recipe ignored" and silently abort the second
-    startGame of a session, which production never saw because scheduleReset restarts the JVM.
+    Both modes play two rounds per server session on purpose: the second catches a "Duplicate recipe
+    ignored" abort of startGame that production never hits, because scheduleReset restarts the JVM.
 
 .PREREQUISITES
     - understudy-client on PATH or via -ClientPath:
@@ -63,8 +56,6 @@ $bots = 0..($botCount - 1) | ForEach-Object {
     [pscustomobject]@{ Name = "Understudy$($_ + 1)"; Port = 8080 + $_; Uuid = $null }
 }
 
-# --------------------------------------------------------------------------- assertions
-
 $script:Results = @()
 
 function Assert-That([string]$Name, [bool]$Condition, [string]$Detail = "") {
@@ -81,8 +72,6 @@ function Wait-Until([scriptblock]$Condition, [int]$TimeoutSeconds, [int]$PollSec
     }
     return $false
 }
-
-# --------------------------------------------------------------------------- helpers
 
 function Get-BotState($bot) { Invoke-RestMethod "http://127.0.0.1:$($bot.Port)/state" -TimeoutSec 10 }
 function Get-BotInventory($bot) { Invoke-RestMethod "http://127.0.0.1:$($bot.Port)/inventory" -TimeoutSec 10 }
@@ -122,10 +111,8 @@ function Stop-Everything {
     }
 }
 
-# TEAM has no console command — the settings GUI is player-only — so it is set in the plugin config
-# before boot. Written while the server is down: the plugin rewrites this file on disable.
-# CommandStart also writes isTeamGame=false itself when fewer than four players are present, so this
-# has to be set on every run rather than once.
+# Written while the server is down (the plugin rewrites this file on disable), and on every run
+# because CommandStart writes isTeamGame=false itself when fewer than four players are present.
 function Set-TeamSetting([bool]$Enabled) {
     $cfg = Join-Path $pluginRoot "run\plugins\ForceItemBattle\config.yml"
     if (-not (Test-Path $cfg)) { return $false }
@@ -133,10 +120,8 @@ function Set-TeamSetting([bool]$Enabled) {
     $value = if ($Enabled) { "true" } else { "false" }
     $text = [System.IO.File]::ReadAllText($cfg, [System.Text.Encoding]::UTF8)
 
-    # GameSetting prefixes every path with "settings.", so the live key is settings.isTeamGame —
-    # two spaces of indent. The identical key also appears at six spaces under
-    # presets.<name>.settings, which is a different setting for a different game; matching on the
-    # exact indent is what keeps this off it.
+    # The exact two-space indent matches settings.isTeamGame and not the same key under
+    # presets.<name>.settings at six spaces.
     $updated = [regex]::Replace($text, '(?m)^  isTeamGame:[^\r\n]*$', "  isTeamGame: $value", 1)
     if ($updated -eq $text) { return $false }
 
@@ -159,8 +144,7 @@ function Set-ServiceUrlSetting([string]$Url) {
     [System.IO.File]::WriteAllText($cfg, $updated, (New-Object System.Text.UTF8Encoding($false)))
 }
 
-# Reads settings.isTeamGame back, so a silently-failed edit shows up as a failed assertion rather
-# than as a confusing SOLO match at the end of a team run.
+# Read back so a silently-failed edit fails an assertion instead of producing a SOLO match.
 function Get-TeamSetting {
     $cfg = Join-Path $pluginRoot "run\plugins\ForceItemBattle\config.yml"
     if (-not (Test-Path $cfg)) { return $null }
@@ -170,15 +154,8 @@ function Get-TeamSetting {
     return ($m.Groups[1].Value -eq "true")
 }
 
-# --------------------------------------------------------------------------- item pool
-#
-# Parsed from the plugin source rather than hardcoded, so it cannot drift from the real pool.
-#
-# Every registered material, not just EARLY. Two reasons, both learned the hard way: MID unlocks
-# around 11% into a round and LATE around 29%, so by the time the sweep runs the target may be from
-# either; and with HARD/EXTREME/END all on — the default — nothing is filtered out, so a nether or
-# end item is a perfectly ordinary target. Sweeping only EARLY made the find assertion a coin flip.
-
+# Every registered material, not just EARLY: MID and LATE unlock early in a round and the default
+# settings filter nothing, so the target can be any of them.
 function Get-PoolItems {
     $source = Join-Path $pluginRoot "src\main\java\forceitembattle\manager\ItemDifficultiesManager.java"
     $text = [System.IO.File]::ReadAllText($source, [System.Text.Encoding]::UTF8)
@@ -186,11 +163,8 @@ function Get-PoolItems {
     return $pattern.Matches($text) | ForEach-Object { $_.Groups[1].Value.ToLower() }
 }
 
-# Drops every pool item at each bot's feet, clearing between batches.
-#
-# A dropped item fires EntityPickupItemEvent, one of the triggers ItemsListener watches. /give does
-# not fire it, and a full inventory stops pickups altogether — hence the batching and the clear,
-# which is what makes this reliable rather than a coin flip.
+# Dropped items fire EntityPickupItemEvent, which /give does not; batches are cleared because a full
+# inventory stops pickups.
 function Invoke-PoolSweep($conn, [string[]]$items, [int]$BatchSize = 20) {
     Invoke-Rcon $conn "clear @a" | Out-Null
     for ($i = 0; $i -lt $items.Count; $i += $BatchSize) {
@@ -205,8 +179,6 @@ function Invoke-PoolSweep($conn, [string[]]$items, [int]$BatchSize = 20) {
     }
 }
 
-# --------------------------------------------------------------------------- run
-
 try {
     Write-Host "`n== preflight ($Mode) ==" -ForegroundColor Cyan
 
@@ -217,9 +189,8 @@ try {
     $health = Invoke-RestMethod "$ServiceUrl/actuator/health" -TimeoutSec 15
     Assert-That "FIBService is up" ($health.status -eq "UP") "status=$($health.status)"
 
-    # understudy-client writes its banner to stderr. In Windows PowerShell each stderr line from a
-    # native command becomes an ErrorRecord, which $ErrorActionPreference="Stop" turns into a thrown
-    # exception on an otherwise clean exit — so the preference is relaxed for this call only.
+    # understudy-client writes its banner to stderr, which Windows PowerShell turns into a thrown
+    # ErrorRecord under "Stop", so the preference is relaxed for this call only.
     $versions = & { $ErrorActionPreference = "Continue"; (& $ClientPath -versions 2>&1 | Out-String) }
     Assert-That "client speaks this server's protocol" ($versions -match "26\.2|26\.1") $versions.Trim()
 
@@ -279,9 +250,7 @@ try {
     $soloBaseline = @{}
     foreach ($bot in $bots) { $soloBaseline[$bot.Name] = Get-SoloStats $bot }
 
-    # Every unordered pair, so whichever two the pairing picks has a baseline to compare against.
-    # Teams are formed fresh each round and deliberately avoid repeating previous pairings, so the
-    # pair cannot be known in advance.
+    # Every unordered pair: teams avoid repeating previous pairings, so the pair is unknown in advance.
     $pairBaseline = @{}
     if ($teamWanted) {
         for ($i = 0; $i -lt $bots.Count; $i++) {
@@ -292,7 +261,6 @@ try {
         }
     }
 
-    # ---------------------------------------------------------------- round one
     Write-Host "`n== round 1 ==" -ForegroundColor Cyan
     $startReply = Invoke-Rcon $conn "start $RoundMinutes $Jokers"
     if ($teamWanted) {
@@ -318,9 +286,7 @@ try {
         $jokerTotal = ($jokerCounts | Measure-Object -Sum).Sum
 
         if ($teamWanted) {
-            # RoundSetup.splitJokers: each team gets the round's pool split across its members, and
-            # every joker in the pool is handed out. Two teams of two, so 3 jokers each becomes
-            # 2 + 1 per team and 6 across the server.
+            # RoundSetup.splitJokers: each team's pool is split across its members, e.g. 3 becomes 2 + 1.
             $teamsExpected = $botCount / 2
             Assert-That "joker pool split across team members" ($jokerTotal -eq ($Jokers * $teamsExpected)) "counts=$($jokerCounts -join ',') total=$jokerTotal expected=$($Jokers * $teamsExpected)"
             Assert-That "no member holds the whole team pool" (@($jokerCounts | Where-Object { $_ -eq $Jokers }).Count -eq 0) "counts=$($jokerCounts -join ',')"
@@ -346,9 +312,7 @@ try {
             $finds = [int]$match.itemsFound
             Assert-That "at least one find was recorded" ($finds -gt 0) "$finds finds across $botCount bots"
 
-            # In a team game a find belongs to the team, so it lands on the shared row and the
-            # member row and NOT on the finder's solo row. That routing is the point of
-            # PlayerStatsWrite, so it is asserted rather than assumed.
+            # A team find lands on the shared and member rows, never the finder's solo row.
             if ($teamWanted) {
                 $soloTouched = 0
                 foreach ($bot in $bots) {
@@ -377,8 +341,7 @@ try {
                 }
             }
             else {
-                # The pairs come from the match's own participants: teamIndex is how the submission
-                # records who played together, so grouping by it needs no second source of truth.
+                # teamIndex is how the submission records who played together.
                 $pairs = $match.participants |
                     Where-Object { $null -ne $_.teamIndex } |
                     Group-Object -Property teamIndex |
@@ -395,8 +358,7 @@ try {
                     $before = if ($pairBaseline.ContainsKey($key)) { $pairBaseline[$key] } else { 0 }
                     $after = Get-TeamGamesPlayed $a $b
 
-                    # The whole point of the primary-writer rule: both members write the same
-                    # normalised row, so a counting stat sent from both sides doubles. It has.
+                    # Primary-writer rule: both members address the same row, so a count sent by both doubles.
                     Assert-That "team $($pair.Name): round counted once, not twice" (($after - $before) -eq 1) "gamesPlayed $before -> $after"
 
                     $row = Get-TeamStats $a $b
@@ -407,7 +369,6 @@ try {
                         Assert-That "team $($pair.Name): shared highestScore reflects the finds" ([int]$row.highestScore -ge $teamFinds) "highestScore=$($row.highestScore) finds=$teamFinds"
                     }
 
-                    # Each member keeps their own contribution row inside the team.
                     foreach ($member in @($a, $b)) {
                         $memberRow = $null
                         try { $memberRow = Invoke-RestMethod "$ServiceUrl/statistics/team/$a/$b/member/$member" -TimeoutSec 20 } catch { }
@@ -425,9 +386,7 @@ try {
         }
     }
 
-    # ---------------------------------------------------------------- round two
-    # Regression: RecipeManager.initRecipes used to throw on the second start of a session,
-    # aborting startGame before any player setup happened.
+    # Regression: RecipeManager.initRecipes threw on a session's second start and aborted startGame.
     Write-Host "`n== round 2 (same server session) ==" -ForegroundColor Cyan
     Invoke-Rcon $conn "start 1 $Jokers" | Out-Null
     $restarted = Wait-Until { (Get-BotState $bots[0]).game_mode -eq "survival" } 45 2

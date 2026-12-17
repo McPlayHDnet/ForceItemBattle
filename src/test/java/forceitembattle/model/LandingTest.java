@@ -9,18 +9,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-/**
- * {@link Landing}: whether a scatter destination needs a floor putting under it.
- *
- * <p>{@link TheGuardThatWasThere} pins the two mistakes available here, so neither can be
- * reintroduced by someone reaching for the predicate that reads best.
- */
 class LandingTest {
 
     @Nested
     class NeedsAFloor {
 
-        /** The case the rule exists for: an empty column, so nothing beneath the destination. */
         @ParameterizedTest
         @EnumSource(value = Material.class, names = {"AIR", "CAVE_AIR", "VOID_AIR"})
         void anEmptyColumnGetsOne(Material below) {
@@ -37,10 +30,7 @@ class LandingTest {
             assertFalse(Landing.needsFloor(below));
         }
 
-        /**
-         * Landing in an ocean is a landing. Plugging it with stone would be worse than the swim,
-         * and it is what the obvious-looking alternative predicate would do.
-         */
+        /** Plugging an ocean with stone would be worse than the swim, and is what the obvious alternative predicate does. */
         @ParameterizedTest
         @EnumSource(value = Material.class, names = {"WATER", "LAVA"})
         void liquidIsNotPluggedWithStone(Material below) {
@@ -55,14 +45,11 @@ class LandingTest {
         }
     }
 
-    /** The two ways to get this wrong. Both predicates read like the right question and neither is. */
+    /** Both predicates read like the right question and neither is. */
     @Nested
     class TheGuardThatWasThere {
 
-        /**
-         * {@code isBlock()} is true for air, so a guard built on it is false for every material a
-         * player can land on and the floor is never placed.
-         */
+        /** {@code isBlock()} is true for air, so a guard built on it never places the floor. */
         @Test
         void isBlockCannotExpressThisAtAll() {
             assertTrue(Material.AIR.isBlock(), "which is why such a guard never fires");
@@ -70,10 +57,7 @@ class LandingTest {
             assertTrue(Material.STONE.isBlock());
         }
 
-        /**
-         * The tempting over-correction: {@code isSolid()} is false for water, lava and ground cover,
-         * so swapping it in would plug oceans and scar meadows.
-         */
+        /** {@code isSolid()} is false for water, lava and ground cover, so swapping it in would plug oceans and scar meadows. */
         @Test
         void isSolidWouldFireOnPlacesThatAreFineToLandOn() {
             assertFalse(Material.WATER.isSolid());

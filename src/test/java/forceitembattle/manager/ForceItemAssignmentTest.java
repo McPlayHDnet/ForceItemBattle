@@ -22,21 +22,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * Who is hunting what.
- *
- * <p><b>Headless.</b> Not one line here needs a server: {@link ForceItemAssignment} touches only
- * {@code Material}, the {@link Roster} and {@code ScoreOwner}, which is exactly why it was worth
- * lifting out of {@code Gamemanager} — there it sat beside {@code Bukkit.getOnlinePlayers()} and
- * had no test at all, so every rule below was defended by a comment and nothing else.
- *
- * <p>The pool is a stub handing out a known sequence, so "which item was drawn" and "how many draws
- * were taken" are both assertable — the second matters more than it looks, because drawing once per
- * team <em>member</em> rather than once per owner silently consumes two items to show one.
- */
+// Headless: ForceItemAssignment touches only Material, Roster and ScoreOwner. The draw count is asserted because
+// drawing once per team member rather than per owner silently consumes two items to show one.
 class ForceItemAssignmentTest {
 
-    /** Hands out a fixed sequence, so a draw is identifiable and the count of draws is observable. */
     private static final class PoolStub {
         private final Deque<Material> random = new ArrayDeque<>(List.of(
                 Material.DIAMOND, Material.EMERALD, Material.GOLD_INGOT, Material.IRON_INGOT,
@@ -70,7 +59,6 @@ class ForceItemAssignmentTest {
         this.assignment = new ForceItemAssignment(this.roster, items);
     }
 
-    /** A roster entry over a mocked player — nothing here touches the player beyond its uuid. */
     private ForceItemPlayer joinPlaying(String name) {
         Player player = mock(Player.class);
         UUID uuid = UUID.randomUUID();
@@ -88,7 +76,6 @@ class ForceItemAssignmentTest {
         return entry;
     }
 
-    /** Puts two players on one team, so they share a Score Owner. */
     private Team pairUp(ForceItemPlayer first, ForceItemPlayer second) {
         Team team = new Team(1, Material.BEDROCK, 0, 0, first, second);
         first.setCurrentTeam(team);
@@ -122,10 +109,7 @@ class ForceItemAssignmentTest {
             assertEquals(4, pool.randomDraws, "two owners, a current and a next each");
         }
 
-        /**
-         * The invariant {@code ScoreOwner.startRound}'s javadoc warns about, from the other side: a
-         * two-player team is <b>one</b> owner, so it takes one pair, not two.
-         */
+        /** A two-player team is one owner, so it takes one pair, not two. */
         @Test
         @DisplayName("a team draws one pair between them, not one each")
         void aTeamDrawsOncePerOwnerNotPerMember() {
@@ -218,11 +202,7 @@ class ForceItemAssignmentTest {
             assertEquals(drawsAfterStart + 1, pool.seededDraws, "one draw for the whole server");
         }
 
-        /**
-         * {@code ScoreOwner.advance}'s javadoc: running it twice on one team discards the queued item
-         * and leaves current and next both holding next. Walking owners rather than members is what
-         * prevents it.
-         */
+        /** Running {@code ScoreOwner.advance} twice on one team discards the queued item; walking owners prevents it. */
         @Test
         void aTeamAdvancesOnceWhenOneMemberFinds() {
             ForceItemPlayer one = joinPlaying("Understudy1");
@@ -267,7 +247,7 @@ class ForceItemAssignmentTest {
             assertEquals(before, inRound.activeMaterial());
         }
 
-        /** A skip is not a find, so it must not restart the clock — {@code assignMaterials} is why. */
+        /** A skip is not a find, so it must not restart the clock: {@code assignMaterials} is why. */
         @Test
         void aSkipLeavesTheFindClockAlone() {
             ForceItemPlayer one = joinPlaying("Understudy1");
@@ -396,14 +376,7 @@ class ForceItemAssignmentTest {
                     () -> assignment.force(one.scoreOwner(), List.of(), false));
         }
 
-        /**
-         * <b>The defect this module was lifted out to fix.</b> The forced row used to live in one
-         * server-wide deque that {@code /forceitem} cleared and filled directly. Because the draw is
-         * per owner outside run mode, a row forced for one player was drained by whichever player
-         * found something next — so an admin queueing items for themselves handed them to someone
-         * else, and the command's promise that "the row is walked through in order" was false for the
-         * caller.
-         */
+        /** The forced row is per owner: a row forced for one player must not be drained by whoever finds something next. */
         @Test
         @DisplayName("one player's forced row never reaches another player")
         void aForcedRowStaysWithItsOwner() {
@@ -414,7 +387,7 @@ class ForceItemAssignmentTest {
             assignment.force(admin.scoreOwner(),
                     List.of(Material.CAKE, Material.TORCH, Material.ANVIL), false);
 
-            // The bystander finds something first — under the old shared queue this drained ANVIL.
+            // The bystander finds something first.
             assignment.advanceFor(bystander, false);
             assertNotEquals(Material.ANVIL, bystander.activeNextMaterial(),
                     "the bystander must not be handed the admin's queued item");
@@ -453,7 +426,6 @@ class ForceItemAssignmentTest {
             assertEquals(Material.ANVIL, other.activeNextMaterial());
         }
 
-        /** A round wipes forced rows; otherwise last round's leftovers open the new one. */
         @Test
         void beginningARoundClearsForcedRows() {
             ForceItemPlayer one = joinPlaying("Understudy1");

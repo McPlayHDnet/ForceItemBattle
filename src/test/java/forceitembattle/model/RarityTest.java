@@ -6,10 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-/**
- * That a rarity reads back what it writes: the write mapping and the read mapping are the same table,
- * so one of a rarity must read back as exactly one of it.
- */
 class RarityTest {
 
     @ParameterizedTest
@@ -42,7 +38,6 @@ class RarityTest {
         assertEquals(15, Rarity.total(counts));
     }
 
-    /** Absent stats are zero, not a crash — the case every caller used to null-check for itself. */
     @Test
     void absentCountsAreZero() {
         assertEquals(0, Rarity.RARE.count(null));

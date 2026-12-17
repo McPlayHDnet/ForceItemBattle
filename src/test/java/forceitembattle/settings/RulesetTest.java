@@ -10,14 +10,6 @@ import forceitembattle.ForceItemBattle;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/**
- * {@link Ruleset}: which path a setting resolves to, and that reads and writes agree on it.
- *
- * <p>None of this was reachable before. Deciding a setting's value meant
- * {@code plugin.getGamemanager().currentGamePreset()}, so the settings could not be built without
- * the game manager and the game manager could not be built without the settings. Eighty-five call
- * sites read a setting and not one of them could be exercised.
- */
 class RulesetTest {
 
     private static final String TEAM_PATH = "settings.isTeamGame";
@@ -51,12 +43,7 @@ class RulesetTest {
                 "the preset's value wins over the top-level one");
     }
 
-    /**
-     * Defect A. The preset was set by {@code /start &lt;preset&gt;} and never cleared, so the next
-     * round played without one silently inherited it. Only visible on a server that plays two
-     * rounds in one session — which production does not, because {@code scheduleReset} restarts the
-     * JVM, and which the round-test harness does on every run.
-     */
+    /** Defect A: the preset was never cleared, so the next round inherited it; only visible with two rounds per session. */
     @Test
     void aPresetDoesNotOutliveItsRound() {
         MapConfigSource config = new MapConfigSource()
@@ -83,13 +70,7 @@ class RulesetTest {
         assertTrue(ruleset.enabled(GameSetting.TEAM));
     }
 
-    /**
-     * Defect B, and the reason {@link Ruleset#pathFor} is the only place a path is built.
-     *
-     * <p>Reads resolved through the active preset; writes always went to the top-level path. So
-     * during a preset round the settings menu read the preset's value, wrote somewhere nothing
-     * looked, and redrew the value it started with — a dead button with no feedback.
-     */
+    /** Defect B: writes went to the top-level path while reads resolved through the preset; {@link Ruleset#pathFor} is the only path builder. */
     @Test
     void aToggleDuringAPresetRoundIsReadBack() {
         MapConfigSource config = new MapConfigSource()
@@ -130,10 +111,7 @@ class RulesetTest {
         assertEquals(2, config.saveCount());
     }
 
-    /**
-     * Deliberate: resolving every setting once at round start would stop an op's mid-round toggle
-     * taking effect, which is live behaviour.
-     */
+    /** Resolving once at round start would stop an op's mid-round toggle taking effect. */
     @Test
     void readsAreLiveRatherThanResolvedOnce() {
         MapConfigSource config = new MapConfigSource().with(TEAM_PATH, false);

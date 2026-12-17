@@ -7,16 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * The operator-notification rate limit.
- *
- * <p>Both defects this replaced are pinned as the behaviour they should have had: the suppression
- * expires, and the bookkeeping does not grow without bound. Neither was reachable before — the rule
- * was a field on a listener, checked inside an event handler.
- */
 class AdminNotifierTest {
 
-    /** A clock the test moves by hand. */
     private static final class FakeClock {
         private long now = 1_000_000L;
 
@@ -73,10 +65,7 @@ class AdminNotifierTest {
             assertFalse(notifier.claim("someone broke a bed"));
         }
 
-        /**
-         * The defect this class exists to fix: the old rule kept every message forever, so the
-         * second offence was never reported — not later in the round, not in a later round.
-         */
+        /** The old rule kept every message forever, so a repeat offence was never reported again. */
         @Test
         void theSameOffenceIsReportedAgainOnceTheWindowPasses() {
             freshNotifier();
@@ -100,10 +89,7 @@ class AdminNotifierTest {
             assertEquals(2, notifier.trackedMessages());
         }
 
-        /**
-         * The other defect: messages carry names and coordinates, so the set of distinct strings is
-         * effectively unbounded and the old list grew for the life of the server.
-         */
+        /** Messages carry names and coordinates, so the set of distinct strings is effectively unbounded. */
         @Test
         void expiredMessagesAreForgottenRatherThanAccumulating() {
             freshNotifier();

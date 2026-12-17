@@ -8,10 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Keeps every write in order with the row it was addressed to, so a test can assert both which row
- * and what was on it — the second being awkward with a Mockito mock, since the payload is a builder.
- */
+/** Keeps each write with the row it was addressed to; the payload is a builder, which a Mockito mock handles awkwardly. */
 final class RecordingStatisticsSink implements StatisticsSink {
 
     record Solo(UUID player, FibSoloStatisticsUpdateRequestDto update) {
@@ -52,7 +49,6 @@ final class RecordingStatisticsSink implements StatisticsSink {
         this.outcome.add(new Outcome(playerUuid, update));
     }
 
-    /** Every write this sink saw, for the assertions that only care that nothing happened. */
     int writes() {
         return this.solo.size() + this.team.size() + this.member.size() + this.outcome.size();
     }

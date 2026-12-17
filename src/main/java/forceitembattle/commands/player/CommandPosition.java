@@ -41,7 +41,7 @@ public final class CommandPosition extends CustomCommand implements CustomTabCom
 
     @Override
     public void onPlayerCommand(Player player, String label, String[] args) {
-        // Silently, as before: /pos from a spectator is a no-op rather than a refusal.
+        // Silently: /pos from a spectator is a no-op rather than a refusal.
         if (this.roster.participant(player.getUniqueId()).isEmpty()) {
             return;
         }

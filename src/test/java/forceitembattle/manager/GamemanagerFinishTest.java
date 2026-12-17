@@ -33,7 +33,6 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/** Which participants a finished round is recorded for. */
 class GamemanagerFinishTest {
 
     private ServerMock server;
@@ -88,7 +87,7 @@ class GamemanagerFinishTest {
         verify(this.stats).recordRoundFinished(eq(left), eq("Understudy2"), anyInt(), anyLong(), anyBoolean());
     }
 
-    /** The team's win is written by one member only; if that member is away, it must still be written. */
+    /** The team's win is written by one member only, so it must still be written when that member is away. */
     @Test
     void anAbsentTeammateIsRecordedAsHavingWon() {
         ForceItemPlayer stayed = join("Understudy1");

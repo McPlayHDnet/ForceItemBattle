@@ -25,18 +25,8 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
-/**
- * {@code /pause} and {@code /resume}: the two halves of stopping the clock.
- *
- * <p>They are one test because they are one mechanism read in both directions, and the mistakes
- * available are symmetry mistakes — a gate that lets you pause an already-paused round, or a
- * resume that starts the clock without starting the world's. The daylight and weather gamerules
- * are the part with no other cover at all: a resume that forgets to turn them back on leaves the
- * round running at a frozen midnight, which nothing in the plugin would report.
- *
- * <p>Both are gated by {@code OP_WHEN_EVENT}, the one conditional gate in the codebase, so both
- * are exercised with the EVENT setting off (open to everyone) and on (ops only).
- */
+// A resume that forgets the daylight and weather gamerules leaves the round at a frozen midnight, with no other cover.
+// Both are gated by OP_WHEN_EVENT, so both run with EVENT off (open) and on (ops only).
 class CommandPauseTest {
 
     private ServerMock server;
@@ -72,7 +62,6 @@ class CommandPauseTest {
         return player;
     }
 
-    /** Puts both commands in the same round, and runs one of them. */
     private void inA(GameState state, CustomCommand command, PlayerMock player,
                      GameSetting... settings) {
         command.setContext(contextWith(state, new Roster(), settings));
@@ -120,7 +109,6 @@ class CommandPauseTest {
             assertSaid(bystander, "The game has been paused");
         }
 
-        /** Pausing an already-paused round is refused, in its own words. */
         @Test
         void anAlreadyPausedRoundIsRefused() {
             PlayerMock player = join("Understudy1");
@@ -154,10 +142,7 @@ class CommandPauseTest {
             verify(gamemanager).resumeGame();
         }
 
-        /**
-         * The half with no other cover: a resume that forgets these leaves the round running at a
-         * frozen midnight, and nothing else in the plugin would notice.
-         */
+        /** A resume that forgets these leaves the round at a frozen midnight, and nothing else would notice. */
         @Test
         void theWorldStartsAdvancingAgain() {
             PlayerMock player = join("Understudy1");
@@ -190,10 +175,6 @@ class CommandPauseTest {
         }
     }
 
-    /**
-     * {@code OP_WHEN_EVENT}: open to everyone on a normal round, ops only on an event round. Both
-     * commands declare it, so both are checked.
-     */
     @Nested
     class TheConditionalGate {
 
@@ -239,7 +220,6 @@ class CommandPauseTest {
             verify(gamemanager).resumeGame();
         }
 
-        /** The gate runs before the phase check, so a non-op is told about permission first. */
         @Test
         void permissionIsCheckedBeforeThePhase() {
             PlayerMock player = join("Understudy1");

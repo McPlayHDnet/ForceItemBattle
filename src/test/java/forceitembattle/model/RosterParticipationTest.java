@@ -17,16 +17,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * Who counts as playing, and what the roster hands out.
- *
- * <p>Kept apart from {@link RosterTest}, which is pure: the admission matrix needs no server, but a
- * roster entry needs a {@code Player}.
- *
- * <p>"Absent" and "spectating" are one answer here. They were written out as
- * {@code x == null || x.isSpectator()} at thirteen call sites, and one of them had the polarity the
- * other way round — which is the case for stating the rule once.
- */
+/** "Absent" and "spectating" are one answer; thirteen hand-written copies once had one with the polarity reversed. */
 class RosterParticipationTest {
 
     private ServerMock server;
@@ -61,7 +52,6 @@ class RosterParticipationTest {
             assertSame(entry, roster.participant(entry.player().getUniqueId()).orElseThrow());
         }
 
-        /** A spectator holds an entry, which is exactly why the entry alone is not the answer. */
         @Test
         void aSpectatorIsAbsentEvenThoughTheyHoldAnEntry() {
             ForceItemPlayer entry = join("Understudy2", true);
@@ -71,7 +61,6 @@ class RosterParticipationTest {
             assertEquals(Optional.empty(), roster.participant(uuid));
         }
 
-        /** Someone who joined after the countdown froze the roster holds no entry at all. */
         @Test
         void someoneWithNoEntryIsAbsent() {
             assertEquals(Optional.empty(), roster.participant(UUID.randomUUID()));
@@ -110,7 +99,6 @@ class RosterParticipationTest {
                     () -> roster.players().clear());
         }
 
-        /** A view, not a snapshot: it must still reflect a later arrival. */
         @Test
         void reflectsLaterArrivals() {
             var view = roster.players();

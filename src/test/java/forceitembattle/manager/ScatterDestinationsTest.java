@@ -17,12 +17,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
-/**
- * Where a scatter sends a player, and where it has sent them before.
- *
- * <p>A mocked {@link World} is enough: {@code distanceSquared} only needs both worlds to be the same
- * object, and nothing here asks the world anything.
- */
+/** A mocked {@link World} is enough: {@code distanceSquared} only needs both worlds to be the same object. */
 class ScatterDestinationsTest {
 
     private static final UUID ALICE = UUID.fromString("00000000-0000-0000-0000-00000000000a");
@@ -68,7 +63,6 @@ class ScatterDestinationsTest {
             assertTrue(destinations.existingTeleporterDestination(ALICE, at(20, 0)).isPresent());
         }
 
-        /** Past 25 blocks it is a different pad, and gets a destination of its own. */
         @Test
         void aDifferentPadIsADifferentPlace() {
             destinations.rememberTeleporter(ALICE, at(0, 0), at(9_000, 9_000));
@@ -76,7 +70,6 @@ class ScatterDestinationsTest {
             assertTrue(destinations.existingTeleporterDestination(ALICE, at(200, 0)).isEmpty());
         }
 
-        /** The memory is per player: a pad someone else has used is new to you. */
         @Test
         void anotherPlayersPadIsNotYours() {
             destinations.rememberTeleporter(ALICE, at(0, 0), at(9_000, 9_000));
@@ -84,7 +77,6 @@ class ScatterDestinationsTest {
             assertTrue(destinations.existingTeleporterDestination(BOB, at(0, 0)).isEmpty());
         }
 
-        /** Two pads, remembered separately, each keep their own destination. */
         @Test
         void twoPadsKeepTwoDestinations() {
             Location first = at(9_000, 9_000);
@@ -96,10 +88,7 @@ class ScatterDestinationsTest {
             assertSame(second, destinations.existingTeleporterDestination(ALICE, at(500, 500)).orElseThrow());
         }
 
-        /**
-         * Reading must not write. The lookup used to be a {@code computeIfAbsent} whose only effect
-         * was to create the list the write then assumed existed — an ordering rule nothing enforced.
-         */
+        /** Reading must not write: the write side must not rely on the lookup having created the list. */
         @Test
         void askingWhereYouHaveBeenDoesNotRecordAnything() {
             destinations.existingTeleporterDestination(ALICE, at(0, 0));
@@ -113,7 +102,6 @@ class ScatterDestinationsTest {
     @DisplayName("the End")
     class TheEnd {
 
-        /** There is one End, so it is remembered per player rather than per portal. */
         @Test
         void theEndIsRememberedForThePlayerNotThePortal() {
             Location island = at(9_000, 9_000);
@@ -141,7 +129,6 @@ class ScatterDestinationsTest {
     @DisplayName("the draw")
     class Draw {
 
-        /** 5000..15000 blocks on each axis, either sign — the range both scatters have always used. */
         @RepeatedTest(50)
         void everyAxisLandsInRange() {
             ScatterDestinations unseeded = new ScatterDestinations();
@@ -157,7 +144,6 @@ class ScatterDestinationsTest {
                     "expected 5000..15000 blocks out, got " + offset);
         }
 
-        /** The target is relative to where the player stands, not to the origin of the world. */
         @Test
         void theDrawIsRelativeToWhereYouStand() {
             Location target = destinations.scatterTargetFrom(at(1_000_000, 0));

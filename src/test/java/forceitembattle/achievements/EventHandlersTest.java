@@ -25,20 +25,9 @@ import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * The achievement rules driven by something other than a find.
- *
- * <p>Bukkit's own events have awkward constructors, so they are mocked — which works because a
- * handler only ever calls two or three getters on one. That is itself a consequence of the seam: a
- * rule that reaches through a plugin needs the plugin to be real, but a rule handed an event and a
- * narrow world needs neither.
- */
 class EventHandlersTest {
 
-    /**
-     * Built before any {@code when(...)} that consumes it — Mockito rejects a mock created inside a
-     * stubbing argument, which is what "unfinished stubbing" means when it appears three tests later.
-     */
+    /** Built before any {@code when(...)} that consumes it: Mockito rejects a mock created inside a stubbing argument. */
     private static ItemStack stack(Material material) {
         ItemStack item = mock(ItemStack.class);
         when(item.getType()).thenReturn(material);
@@ -48,7 +37,6 @@ class EventHandlersTest {
     @Nested
     class WheelOfFortune {
 
-        /** The win only counts if the wheel handed over the item this player is hunting. */
         @Test
         void winningYourOwnForceItemCounts() {
             ForceItemPlayer alice = participant("a");
@@ -69,7 +57,6 @@ class EventHandlersTest {
                     handler.createProgress(), alice, new FakeAchievementWorld()));
         }
 
-        /** The uses counter does not care what was won, only that the wheel was spun. */
         @Test
         void theUsesCounterCountsEverySpin() {
             ForceItemPlayer alice = participant("a");
@@ -87,7 +74,6 @@ class EventHandlersTest {
     @Nested
     class AntimatterTeleporter {
 
-        /** Only a teleporter the player has not used before counts toward the total. */
         @Test
         void onlyANewTeleporterCounts() {
             ForceItemPlayer alice = participant("a");
@@ -101,7 +87,6 @@ class EventHandlersTest {
                     handler.createProgress(), alice, world));
         }
 
-        /** The "never used one" achievement counts every use, new or not, and grants nothing. */
         @Test
         void theAbstinenceCounterCountsEveryUseAndNeverGrants() {
             ForceItemPlayer alice = participant("a");
@@ -130,7 +115,6 @@ class EventHandlersTest {
             assertTrue(handler.check(event, handler.createProgress(), alice, new FakeAchievementWorld()));
         }
 
-        /** Killing the right mob is not enough — it has to have rolled the drop. */
         @Test
         void aWitherSkeletonWithNoSkullDoesNot() {
             ForceItemPlayer alice = participant("a");
@@ -155,7 +139,6 @@ class EventHandlersTest {
             assertTrue(handler.check(event, handler.createProgress(), alice, new FakeAchievementWorld()));
         }
 
-        /** Any other mob is ignored before its drops are even looked at. */
         @Test
         void anyOtherMobIsIgnored() {
             ForceItemPlayer alice = participant("a");
@@ -187,7 +170,6 @@ class EventHandlersTest {
     @Nested
     class Trading {
 
-        /** A purchase only counts against one of the round's own wandering traders. */
         @Test
         void aPurchaseFromARoundTraderCounts() {
             ForceItemPlayer alice = participant("a");
@@ -214,10 +196,7 @@ class EventHandlersTest {
         }
     }
 
-    /**
-     * Every handler ignores an event it was not written for. The guard is a hand-written
-     * {@code instanceof} check per handler, so nothing but this makes a wrong pairing visible.
-     */
+    /** The guard is a hand-written {@code instanceof} per handler, so nothing else makes a wrong pairing visible. */
     @Test
     void aHandlerIgnoresAnEventItWasNotWrittenFor() {
         ForceItemPlayer alice = participant("a");

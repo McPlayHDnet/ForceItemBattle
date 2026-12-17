@@ -113,7 +113,7 @@ public class LocatorManager implements Manager {
             return;
         }
 
-        // Both kinds finish later now and reveal themselves: the structure sweep spreads its
+        // Both kinds finish later and reveal themselves: the structure sweep spreads its
         // probes over ticks, the biome one waits on the chunks it has to generate.
         switch (locator.getType()) {
             case STRUCTURE -> this.locateStructure(locator, player);
@@ -250,8 +250,7 @@ public class LocatorManager implements Manager {
                         return;
                     }
                     if (error != null) {
-                        // Worth degrading rather than failing: the interior point beats the rim
-                        // point the locator used to hand out even with nothing verified about it.
+                        // Worth degrading rather than failing: the unverified interior point still beats the rim.
                         Scheduler.runSync(() -> this.finishSounding(locator, player, interior, null));
                         return;
                     }

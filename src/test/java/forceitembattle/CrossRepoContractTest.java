@@ -23,19 +23,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
-/**
- * The contracts other repositories parse out of this one, enforced here rather than reviewed.
- *
- * <p>It asserts on <em>source text</em> because here the source text is the interface:
- * {@code website/scripts/vendor-pool.mjs} fetches two files of this plugin from GitHub {@code main}
- * and parses them with regular expressions. There is no endpoint, artifact or schema between the two
- * repositories, so renaming a file or reformatting a line is a breaking change to a consumer that
- * cannot see this repository's compiler — and the consumer only refuses outright when it parses
- * <em>zero</em> entries, so breaking <em>some</em> quietly drops items from the site.
- *
- * <p>The patterns below are copied verbatim from the consumer. When the consumer changes, change
- * them here in the same commit.
- */
+// Contracts other repos parse out of this one; the consumer only fails on zero matches, so partial breakage drops items silently.
+// The patterns are copied verbatim from website/scripts/vendor-pool.mjs; change them here in the same commit.
 class CrossRepoContractTest {
 
     /** The exact paths {@code vendor-pool.mjs} builds its raw.githubusercontent URLs from. */
@@ -45,7 +34,7 @@ class CrossRepoContractTest {
     private static final Path CUSTOM_MATERIALS =
             Path.of("src/main/java/forceitembattle/model/CustomMaterials.java");
 
-    // --- copied verbatim from website/scripts/vendor-pool.mjs --------------------------------
+    // Copied verbatim from website/scripts/vendor-pool.mjs.
 
     private static final Pattern REGISTER =
             Pattern.compile("register\\(Material\\.(\\w+),\\s*State\\.(\\w+)((?:,\\s*ItemTag\\.\\w+)*)\\)");
@@ -91,12 +80,7 @@ class CrossRepoContractTest {
                 "the website builds its whole item index from these; found only " + matches);
     }
 
-    /**
-     * The check that matters: <b>what the game registers must equal what the website can parse</b>.
-     * Comparing against the <em>runtime</em> registry, not against a second regex — a registration
-     * made through any shape the pattern cannot see (a constant instead of a literal, a loop, a
-     * helper method) registers in game and is silently absent from the site.
-     */
+    /** Compared against the runtime registry: a registration the pattern cannot see is silently absent from the site. */
     @Test
     void thePoolTheGameRegistersIsThePoolTheWebsiteCanSee() throws IOException {
         int parsed = 0;
@@ -129,11 +113,7 @@ class CrossRepoContractTest {
         assertFalse(read(CUSTOM_MATERIALS).isBlank());
     }
 
-    /**
-     * Every enum constant must be parseable, and the consumer's pattern is anchored to
-     * <b>exactly four spaces</b> of indentation. Reformatting this file — or letting an IDE do it —
-     * drops whichever constants moved.
-     */
+    /** The consumer's pattern is anchored to exactly four spaces of indentation; reformatting drops constants. */
     @Test
     void everyCustomItemIsInTheShapeTheWebsiteCanRead() throws IOException {
         Set<String> parsed = new LinkedHashSet<>();
@@ -152,11 +132,7 @@ class CrossRepoContractTest {
                         + "would show their vanilla names instead");
     }
 
-    /**
-     * The website reads {@code SHARES_MATERIAL_WITH_POOL_ITEM} so it does <em>not</em> rename a brush
-     * or a totem to its custom name. Pinned because the pattern is sensitive to the {@code Set.of(}
-     * spelling and to the line break before it.
-     */
+    /** The website's pattern is sensitive to the {@code Set.of(} spelling and the line break before it. */
     @Test
     void theSharedMaterialSetStillParses() throws IOException {
         Matcher matcher = SHARES_MATERIAL.matcher(read(CUSTOM_MATERIALS));
@@ -173,12 +149,7 @@ class CrossRepoContractTest {
         assertEquals(Set.of("KILN_FIRED_BRUSH", "TOTEM_OF_ANTIMATTER"), parsed);
     }
 
-    /**
-     * The one contract with no parser behind it. {@code wheel-backend/src/server/services/itemPool.js}
-     * keeps a hand-written {@code CUSTOM_OWNED_MATERIALS} set, maintained in another repository and
-     * guarded only by a {@code [WARNING]} log line. If this fails, a custom item was added or removed
-     * and the wheel needs the same edit — that repository has no way to find out on its own.
-     */
+    /** wheel-backend's itemPool.js hand-maintains CUSTOM_OWNED_MATERIALS; if this fails, make the same edit there. */
     @Test
     void theWheelsExclusionListStillHasTheRightSize() {
         int owned = CustomMaterials.values().length - 2; // minus the two shared with pool items

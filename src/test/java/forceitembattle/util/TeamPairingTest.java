@@ -12,12 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/**
- * {@link TeamPairing}, which stops auto-assigned teams from reproducing the previous round's pairs.
- *
- * The randomness is seeded here so a failure is reproducible, but every assertion holds for any
- * seed — nothing below depends on a particular draw.
- */
+/** Seeded so a failure is reproducible, but every assertion holds for any seed. */
 class TeamPairingTest {
 
     private static UUID id(String seed) {
@@ -53,8 +48,7 @@ class TeamPairingTest {
                 TeamPairing.pairKey(id("a"), id("b")),
                 TeamPairing.pairKey(id("c"), id("d")));
 
-        // Four players allow exactly three pairings, so this is the case that has to work every time
-        // rather than most of the time.
+        // Four players allow exactly three pairings, so this has to work every time.
         for (int attempt = 0; attempt < 200; attempt++) {
             List<UUID> ordered = TeamPairing.orderAvoidingPairs(
                     ids("a", "b", "c", "d"), forbidden, new Random(attempt));
@@ -65,10 +59,6 @@ class TeamPairingTest {
         }
     }
 
-    /**
-     * The point of the whole thing: four players should walk through all three pairings before any
-     * of them can repeat, instead of a fair coin landing on the same teams two rounds running.
-     */
     @Test
     void fourPlayersCycleThroughEveryPairingBeforeRepeating() {
         Set<String> seen = new HashSet<>();
@@ -98,10 +88,7 @@ class TeamPairingTest {
         assertEquals(new HashSet<>(input), new HashSet<>(ordered));
     }
 
-    /**
-     * With every pairing forbidden there is nothing valid left to return. Building teams anyway
-     * beats refusing to start the game, so the fallback still has to be a usable ordering.
-     */
+    /** Building teams anyway beats refusing to start the game, so the fallback must still be a usable ordering. */
     @Test
     void anUnsatisfiableRuleFallsBackToAPlainShuffle() {
         List<UUID> input = ids("a", "b", "c", "d");
@@ -125,7 +112,6 @@ class TeamPairingTest {
         assertEquals(new HashSet<>(input), new HashSet<>(ordered));
     }
 
-    /** One player cannot be paired with anybody, and must not trip the search. */
     @Test
     void aSinglePlayerIsReturnedUntouched() {
         List<UUID> ordered = TeamPairing.orderAvoidingPairs(ids("a"), Set.of(), new Random(0));

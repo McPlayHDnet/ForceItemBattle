@@ -47,8 +47,6 @@ public class ForceItemPlayer {
         return own;
     }
 
-    // --- active family: whoever owns the score right now -----------------------------------
-
     public Material activeMaterial() {
         return scoreOwner.material();
     }

@@ -14,19 +14,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * The search order MC-138887 gets wrong.
- *
- * <p>Every case here is stated as a probe that answers however the test needs it to, so the bug
- * being fixed is reproducible without a world: the server's failure is that it trusts the order it
- * visits regions in, and the fix is that this compares real distances instead. Both are pure
- * arithmetic and neither needs Minecraft to demonstrate.
- */
+/** MC-138887: the server trusts the order it visits regions in; this compares real distances instead. */
 class NearestOnGridTest {
 
     private static final int SPACING = 34;   // trial chambers and trail ruins both
 
-    /** Nothing anywhere. */
     private static final Probe EMPTY = (chunkX, chunkZ) -> null;
 
     /** Answers with {@code spot} for the one region containing {@code inChunk}, floor-divided like the server does. */
@@ -60,10 +52,7 @@ class NearestOnGridTest {
         @Test
         @DisplayName("takes the actually nearest structure, not the first region that has one")
         void takesTheNearest() {
-            // The bug, in one assertion. The server walks regions outward and returns the first
-            // hit it meets, so a structure at 700 blocks in an earlier-visited region beats one at
-            // 300 in a later-visited one. Distances here are chosen to match what the sulfur and
-            // trial locators were actually reporting in game.
+            // The server returns the first hit in visit order, so a structure at 700 blocks in an earlier region beats one at 300.
             Spot near = new Spot(300, 64, 0);
             Spot far = new Spot(-700, 64, 0);
 
@@ -95,9 +84,7 @@ class NearestOnGridTest {
         @Test
         @DisplayName("measures from the origin to the structure, not to the chunk that found it")
         void measuresToTheStructure() {
-            // A region is 34 chunks across, so the chunk that answers can be up to ~544 blocks from
-            // the structure it reports. Judging by the probe position instead of the result is the
-            // same class of mistake as the bug.
+            // The answering chunk can be ~544 blocks from the structure it reports; judge by the result, not the probe position.
             Spot spot = new Spot(1200, 64, 0);
             NearestOnGrid search = new NearestOnGrid(0, 0, 2500, SPACING);
             while (!search.advance(64, regionHolding(75, 0, spot))) {
@@ -114,9 +101,7 @@ class NearestOnGridTest {
         @Test
         @DisplayName("never leaves a region unsampled")
         void coversEveryRegion() {
-            // The one thing the step has to guarantee. If consecutive samples were ever further
-            // apart than a structure set's spacing, whole regions would fall between them and
-            // their structures would simply never be seen.
+            // Samples further apart than a structure set's spacing would let whole regions fall between them unseen.
             List<Integer> columns = new ArrayList<>();
             NearestOnGrid search = new NearestOnGrid(0, 0, 2500, SPACING);
             search.advance(Integer.MAX_VALUE, (chunkX, chunkZ) -> {
@@ -169,8 +154,7 @@ class NearestOnGridTest {
         @Test
         @DisplayName("keeps a sweep small enough to spread over a handful of ticks")
         void staysAffordable() {
-            // The worst case, when nothing is found at all. If a change here ever pushes it into
-            // the hundreds again, the sweep stops being invisible.
+            // The worst case, when nothing is found; if this reaches the hundreds again the sweep stops being invisible.
             NearestOnGrid search = new NearestOnGrid(0, 0, 2500, SPACING);
 
             assertNotNull(search);
@@ -182,7 +166,6 @@ class NearestOnGridTest {
     @DisplayName("stopping")
     class Stopping {
 
-        /** Counts what it was asked, so a test can assert on cost rather than only on the answer. */
         private static final class Counting implements Probe {
             private final Probe delegate;
             private int probes;
@@ -209,9 +192,7 @@ class NearestOnGridTest {
         @Test
         @DisplayName("stops once nothing left can be closer")
         void stopsEarly() {
-            // The regression this exists for: the first cut of this class swept all the way to
-            // 2500 blocks no matter what it had already found, so a chamber 100 blocks away cost
-            // the same as one that did not exist. That was visible as lag in game.
+            // Regression: sweeping all 2500 blocks regardless of earlier finds was visible as lag in game.
             int full = new NearestOnGrid(0, 0, 2500, SPACING).remaining();
             Counting counting = run(0, 0, regionHolding(6, 0, new Spot(100, 64, 0)));
 
@@ -222,10 +203,8 @@ class NearestOnGridTest {
         @Test
         @DisplayName("does not stop before checking regions that could still hold something nearer")
         void doesNotStopTooEarly() {
-            // The other half of the bound, and the one that would quietly reintroduce MC-138887.
-            // Standing at the very edge of a region, the structure 8 blocks away is in the *next*
-            // region, whose sample sits 544 blocks off — so the sweep has to keep going past a
-            // perfectly good find in its own region to see it.
+            // At a region's edge the structure 8 blocks away is in the next region, whose sample sits 544 blocks off, so the
+            // sweep must continue past a good find in its own region or MC-138887 comes back.
             int originX = (33 << 4) + 8;      // last chunk of region 0
             Spot inThisRegion = new Spot(160, 64, 8);      // ~376 blocks away, found first
             Spot nextRegionOver = new Spot(544, 64, 8);    // ~8 blocks away, found only later

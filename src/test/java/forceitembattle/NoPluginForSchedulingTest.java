@@ -12,38 +12,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
-/**
- * No class may reach Bukkit's scheduler directly. {@link forceitembattle.util.Scheduler} is the
- * plugin's one entry point to it, and holding a {@code Plugin} in order to schedule is exactly what
- * that module exists to make unnecessary.
- *
- * <p>The rule went half-kept for a long time because {@code Scheduler} covered only the one-shot
- * half of the API. It had no repeating method at all, so fourteen sites called
- * {@code new BukkitRunnable(){…}.runTaskTimer(plugin, …)} straight through it, and seven modules
- * carried a {@code Plugin} field for no other reason — {@code LocatorManager}'s said so on the
- * field: <i>"Kept for runTaskTimerAsynchronously, which needs a Plugin."</i> Adding
- * {@code runTimerSync}/{@code runTimerAsync} removed the excuse; this removes the drift.
- *
- * <p>Pinned by reading the source rather than by behaviour, for the same reason
- * {@link NoServiceLocatorTest} is: reintroducing one {@code .runTaskTimer(plugin, …)} compiles and
- * passes every other test.
- *
- * <p>Two modules legitimately keep a {@code Plugin} and are not exempted here, because they do not
- * schedule through it: {@code TimerManager} reads and writes {@code config.yml}, and
- * {@code WanderingTraderManager} logs a warning. This test only forbids the scheduling calls, so
- * both pass on their own merits rather than by being listed.
- */
+// No class may reach Bukkit's scheduler directly; everything goes through util.Scheduler.
+// Pinned by source because a direct .runTaskTimer(plugin, ...) compiles and passes every other test.
 class NoPluginForSchedulingTest {
 
     private static final Path SOURCE_ROOT = Path.of("src/main/java/forceitembattle");
 
-    /** The class that is allowed to talk to Bukkit's scheduler, because it is the seam. */
     private static final String SCHEDULER = "Scheduler.java";
 
-    /**
-     * Any of Bukkit's scheduling entry points: the {@code BukkitRunnable.runTask*} family, and
-     * {@code Bukkit.getScheduler()} for the callers that would otherwise go around it.
-     */
     private static final Pattern SCHEDULES_DIRECTLY = Pattern.compile(
             "\\.runTask(Later|Timer)?(Asynchronously)?\\s*\\(|getScheduler\\s*\\(\\s*\\)");
 

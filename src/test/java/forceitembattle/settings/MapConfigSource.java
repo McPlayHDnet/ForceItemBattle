@@ -3,16 +3,13 @@ package forceitembattle.settings;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * A {@link ConfigSource} backed by a map, so paths are visible. The rule {@link Ruleset} encodes is
- * <em>which path a setting resolves to</em>, which a real {@code config.yml} only shows indirectly.
- */
+/** Backed by a map so the path a setting resolves to, which {@link Ruleset} encodes, is visible. */
 final class MapConfigSource implements ConfigSource {
 
     private final Map<String, Object> values = new HashMap<>();
     private int saves;
 
-    /** Seeds a path. Named apart from {@link #set} so the builder does not collide with it. */
+    /** Named apart from {@link #set} so the builder does not collide with it. */
     MapConfigSource with(String path, Object value) {
         this.values.put(path, value);
         return this;
@@ -38,7 +35,6 @@ final class MapConfigSource implements ConfigSource {
         this.saves++;
     }
 
-    /** Every path that has been written, so a test can assert where a write landed. */
     Map<String, Object> contents() {
         return Map.copyOf(this.values);
     }

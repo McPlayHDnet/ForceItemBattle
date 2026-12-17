@@ -46,9 +46,6 @@ public class FibStatisticsClient implements StatisticsSink {
         this.globalStats = globalStats;
     }
 
-    // StatisticsSink. Four one-liners onto the async wrappers below: the interface exists so the
-    // rules can be run without HTTP, not to add a layer here.
-
     @Override
     public void updateSolo(UUID playerUuid, FibSoloStatisticsUpdateRequestDto update) {
         this.updateSoloStatisticsAsync(playerUuid, update);

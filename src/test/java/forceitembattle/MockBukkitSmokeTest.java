@@ -13,16 +13,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * That MockBukkit runs against this plugin's Paper version, and what it unlocks.
- *
- * <p>Everything the headless suite cannot reach comes down to {@code new ItemStack(...)} needing the
- * attribute registry, which only a running server has; MockBukkit provides one.
- *
- * <p>The artifact is named after the exact Paper API version —
- * {@code mockbukkit-v26.3} — which is the thing to check first when this stops resolving after a
- * Paper bump: a matching MockBukkit has to exist for the new version.
- */
+/** The MockBukkit artifact is named after the Paper API version; after a Paper bump, check a matching one exists. */
 class MockBukkitSmokeTest {
 
     private ServerMock server;
@@ -43,10 +34,6 @@ class MockBukkitSmokeTest {
         assertNotNull(this.server.getVersion());
     }
 
-    /**
-     * The wall falls. This is the single assertion that makes three untested packages reachable:
-     * with a server present, an ItemStack can be constructed rather than only mocked.
-     */
     @Test
     void anItemStackCanFinallyBeConstructed() {
         ItemStack stack = new ItemStack(Material.STONE, 3);
@@ -55,7 +42,6 @@ class MockBukkitSmokeTest {
         assertEquals(3, stack.getAmount());
     }
 
-    /** Item meta too, which is what the custom items and the joker stack are built out of. */
     @Test
     void itemMetaIsReal() {
         ItemStack stack = new ItemStack(Material.BARRIER);
@@ -68,7 +54,6 @@ class MockBukkitSmokeTest {
         assertEquals(7, stack.getItemMeta().getCustomModelData());
     }
 
-    /** A real player with a real inventory — what every listener test needs. */
     @Test
     void aPlayerHasARealInventory() {
         PlayerMock player = this.server.addPlayer("Understudy1");

@@ -34,13 +34,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * That an arriving player is put into the state their {@link Admission} says they are in.
- * {@code RosterTest} pins the admission table itself; this pins the half that acts on the answer.
- *
- * <p>Menu items are deliberately not asserted: they are handed out through a collaborator that is a
- * mock here. {@code PlayerOutfitterTest} owns the contents of each state; this owns which is entered.
- */
+/** {@code RosterTest} pins the admission table and {@code PlayerOutfitterTest} each state's contents; this pins which is entered. */
 class PlayerLifecycleListenerTest extends ListenerTestBase {
 
     private Roster roster;
@@ -68,11 +62,7 @@ class PlayerLifecycleListenerTest extends ListenerTestBase {
                 this.resultStage);
     }
 
-    /**
-     * Someone arriving in the state a round leaves you in: hurt, mounted, wearing the coloured tab
-     * name the scoreboard gave them, and standing wherever they logged out. Every one of those is
-     * something {@code finishGame} clears.
-     */
+    /** Hurt, mounted, coloured tab name, standing where they logged out: everything {@code finishGame} clears. */
     private PlayerMock arrivingMidRoundShaped(String name) {
         PlayerMock player = player(name);
         player.teleport(at(400, 72, -400));
@@ -86,7 +76,6 @@ class PlayerLifecycleListenerTest extends ListenerTestBase {
         return player;
     }
 
-    /** Puts them on the roster, so {@code admit} sees a returning player rather than a stranger. */
     private void onRoster(PlayerMock player) {
         this.roster.add(player.getUniqueId(), new ForceItemPlayer(player, Material.DIRT, 0, 0));
     }
@@ -107,11 +96,7 @@ class PlayerLifecycleListenerTest extends ListenerTestBase {
         assertEquals(spawn.getBlockZ(), actual.getBlockZ(), "z");
     }
 
-    /**
-     * A player reaching {@code RESULT_SCREEN} is by definition someone {@code finishGame} never
-     * touched — quitting at {@code END_GAME} releases your roster spot, so the only way here is to
-     * have quit <em>during</em> the round. Every reset {@code finishGame} performs is still owed.
-     */
+    /** Only someone who quit during the round reaches here, so every reset {@code finishGame} performs is still owed. */
     @Nested
     class ResultScreen {
 
@@ -159,7 +144,6 @@ class PlayerLifecycleListenerTest extends ListenerTestBase {
                     "finishGame removes passengers; the rejoin path must too");
         }
 
-        /** The scoreboard's team colour outlives the round unless the tab name is reset. */
         @Test
         void theirTabNameIsPlainAgain() {
             PlayerMock player = arrivingMidRoundShaped("Understudy1");
@@ -182,11 +166,7 @@ class PlayerLifecycleListenerTest extends ListenerTestBase {
             assertAtWorldSpawn(player);
         }
 
-        /**
-         * Bukkit will not teleport an entity carrying a passenger — {@code teleport} returns false
-         * and does nothing — so dismount has to come first. The fixture mounts a pig for exactly this
-         * reason; without one the assertion above passes either way.
-         */
+        /** Bukkit will not teleport an entity carrying a passenger, so dismount comes first; the fixture mounts a pig for this. */
         @Test
         void beingMountedDoesNotStrandThemWhereTheRoundEnded() {
             PlayerMock player = arrivingMidRoundShaped("Understudy1");
@@ -267,10 +247,7 @@ class PlayerLifecycleListenerTest extends ListenerTestBase {
             assertEquals(20.0, player.getHealth());
         }
 
-        /**
-         * {@code END_GAME} shares the {@code LOBBY} arm with {@code PRE_GAME}, so someone who never
-         * played this round gets lobby treatment while the result screen is still up.
-         */
+        /** {@code END_GAME} shares the {@code LOBBY} arm with {@code PRE_GAME}. */
         @Test
         void andSoIsAStrangerArrivingOnTheResultScreen() {
             phase(GameState.END_GAME);

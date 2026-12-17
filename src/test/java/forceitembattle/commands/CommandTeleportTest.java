@@ -23,19 +23,8 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
-/**
- * {@code /bed} and {@code /spawn}: the two teleports, which are the same command twice.
- *
- * <p>They differ only in where they read the destination from and what they say when there isn't
- * one. Everything else — the null guard, and the dismount-teleport-remount dance around
- * passengers — is duplicated between them line for line, so it is tested once per command
- * deliberately: the pair is exactly the shape where a fix lands in one copy and not the other.
- *
- * <p>The passenger dance is the substance. Bukkit will not teleport a vehicle's rider along with
- * it, so a player teleporting while someone rides them (or while they ride a boat) leaves the
- * passenger behind at the old coordinates. Dropping the remount half is invisible until someone
- * does it with a passenger.
- */
+// The null guard and passenger dismount/remount are duplicated line for line between /bed and /spawn, so both are tested.
+// Bukkit does not teleport a rider with its vehicle; dropping the remount leaves the passenger behind.
 class CommandTeleportTest {
 
     private ServerMock server;
@@ -104,7 +93,6 @@ class CommandTeleportTest {
             assertAt(player, at(0, 64, 0));
         }
 
-        /** A passenger rides along rather than being left at the old coordinates. */
         @Test
         void aPassengerComesAlong() {
             PlayerMock player = join("Understudy1");

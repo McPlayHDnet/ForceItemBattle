@@ -24,16 +24,7 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
-/**
- * {@link PlayerOutfitter}: what each of the four round states actually writes.
- *
- * <p>{@code PlayerLifecycleListenerTest} owns which state an arriving player is put into; this owns
- * what being in one means.
- *
- * <p>Every state is asserted from a deliberately dirty player: hurt, mounted, levelled, carrying loot
- * and wearing a coloured tab name. Starting from a fresh {@code PlayerMock} would let a state that
- * writes nothing at all pass every assertion.
- */
+/** Every state is asserted from a dirty player, so a state that writes nothing cannot pass. */
 class PlayerOutfitterTest {
 
     private ServerMock server;
@@ -50,7 +41,6 @@ class PlayerOutfitterTest {
         MockBukkit.unmock();
     }
 
-    /** Someone in the state a round leaves you in, so a no-op cannot pass for a reset. */
     private PlayerMock dirty(String name) {
         PlayerMock player = this.server.addPlayer(name);
         player.teleport(new Location(this.world, 400, 72, -400));
@@ -98,10 +88,7 @@ class PlayerOutfitterTest {
             }
         }
 
-        /**
-         * Slot 4 is written before the tools, because {@code addItem} fills the first free slot and
-         * would otherwise take it.
-         */
+        /** Slot 4 is written before the tools, because {@code addItem} fills the first free slot. */
         @Test
         void theJokersLandInSlotFourAndTheToolsGoElsewhere() {
             PlayerMock player = dirty("Understudy1");
@@ -112,7 +99,6 @@ class PlayerOutfitterTest {
             assertEquals(3, player.getInventory().getItem(4).getAmount());
         }
 
-        /** Zero jokers means no stack, which is not the same as a stack of zero. */
         @Test
         void noJokersMeansAnEmptySlotNotAnEmptyStack() {
             PlayerMock player = dirty("Understudy1");
@@ -183,10 +169,7 @@ class PlayerOutfitterTest {
             assertEquals(20, player.getLocation().getBlockZ());
         }
 
-        /**
-         * {@code Dimension.OVERWORLD.world()} is nullable, so null has to mean "leave them" rather
-         * than throw halfway through outfitting them.
-         */
+        /** {@code Dimension.OVERWORLD.world()} is nullable, so null must mean "leave them" rather than throw mid-outfit. */
         @Test
         void noDestinationLeavesThemWhereTheyStand() {
             PlayerMock player = dirty("Understudy1");
@@ -250,10 +233,6 @@ class PlayerOutfitterTest {
             assertEquals(Material.ENDER_PEARL, inSlot(player, 8));
         }
 
-        /**
-         * The lobby hotbar is not the result screen's: both carry Achievements and Collection, in
-         * different slots.
-         */
         @Test
         void itIsADifferentBarFromTheResultScreens() {
             PlayerMock lobby = dirty("Newcomer");
@@ -267,11 +246,7 @@ class PlayerOutfitterTest {
             assertEquals(Material.AIR, inSlot(lobby, 1));
         }
 
-        /**
-         * A player reaching the lobby state at {@code END_GAME} — which happens, because
-         * {@code END_GAME} shares the {@code LOBBY} admission with {@code PRE_GAME} — gets no
-         * spectate pearl, since only the {@code PRE_GAME} click handler would answer it.
-         */
+        /** {@code END_GAME} shares the {@code LOBBY} admission, but only the {@code PRE_GAME} click handler answers the pearl. */
         @Test
         void theSpectateButtonIsOfferedBeforeARoundAndNotAfterOne() {
             PlayerMock beforeARound = dirty("Newcomer");
@@ -286,7 +261,6 @@ class PlayerOutfitterTest {
                     "there is nothing to opt out of once the round is over");
         }
 
-        /** The rest of the lobby bar is unaffected: only slot 8 was ever phase-dependent. */
         @Test
         void theOtherLobbyButtonsSurviveIntoTheResultScreenPhase() {
             PlayerMock player = dirty("Latecomer");
@@ -298,10 +272,7 @@ class PlayerOutfitterTest {
         }
     }
 
-    /**
-     * Not a state: one team member's share of a shared pool, handed out after the whole team has
-     * already been through {@code toPlayer}.
-     */
+    /** Not a state: one member's share of a shared pool, handed out after the whole team went through {@code toPlayer}. */
     @Nested
     class GiveJokerShare {
 

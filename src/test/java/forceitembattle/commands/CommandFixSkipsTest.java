@@ -27,18 +27,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /fixskips}: reissuing a player's remaining jokers without duplicating them.
- *
- * <p>Worth covering because it is not only a command: {@code onRespawn} runs
- * {@code "/fixskips -silent"}, so a failure here is a failure on respawn. The comment in the source
- * records exactly that — the branch this replaced asked the TEAM setting and then dereferenced
- * {@code currentTeam()}, so a player with no team in a round configured for teams crashed when they
- * died.
- *
- * <p>{@code squad()} is what fixed it: the team in a team game, just this player otherwise, without
- * asking a setting.
- */
+/** {@code onRespawn} runs {@code "/fixskips -silent"}, so a failure here is a failure on respawn. */
 class CommandFixSkipsTest {
 
     private ServerMock server;
@@ -100,7 +89,6 @@ class CommandFixSkipsTest {
             assertEquals(3, jokersHeldBy(entry));
         }
 
-        /** The duplicate-removal half: whatever was held before is cleared first. */
         @Test
         void staleJokersAreClearedBeforeTheReissue() {
             ForceItemPlayer entry = onRoster("Understudy1", 2);
@@ -158,10 +146,7 @@ class CommandFixSkipsTest {
     @Nested
     class InATeam {
 
-        /**
-         * A player with no team in a round configured for teams. Branching on the setting rather
-         * than on {@code isInTeam()} dereferences a null team here — on respawn.
-         */
+        /** Branching on the TEAM setting rather than {@code isInTeam()} dereferences a null team here, on respawn. */
         @Test
         void aPlayerWithoutATeamDoesNotThrow() {
             ForceItemPlayer entry = onRoster("Understudy1", 2);

@@ -19,16 +19,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /infowiki}: which item it links to.
- *
- * <p>The same shape as {@code /info}, and it carried the same regression — a refactor dropped the
- * line assigning the force item, so during a round the link pointed at whatever was in hand. It was
- * fixed at the same time and had no test until this one.
- *
- * <p>The observable outcome is a chat message carrying a minecraft.wiki URL, so these assert on the
- * slug in it.
- */
+/** Same regression as {@code /info}: the link pointed at the held item instead of the force item. */
 class CommandInfoWikiTest {
 
     private ServerMock server;
@@ -62,10 +53,7 @@ class CommandInfoWikiTest {
         return player;
     }
 
-    /**
-     * The wiki URL lives in a click event, not in the text — {@code nextMessage()} returns the
-     * legacy string and drops it, so the message is serialised back to MiniMessage to see it.
-     */
+    /** The URL lives in a click event that {@code nextMessage()} drops, so the message is serialised back to MiniMessage. */
     private void assertLinkedTo(PlayerMock player, String slug) {
         String rendered = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
                 .serialize(player.nextComponentMessage());
@@ -82,7 +70,6 @@ class CommandInfoWikiTest {
             roundPhase.moveTo(GameState.MID_GAME);
         }
 
-        /** The regression, pinned: the link is for the force item, not the held one. */
         @Test
         void linksToTheForceItem() {
             PlayerMock player = playerHunting(Material.DIAMOND, Material.STONE, false);
@@ -122,10 +109,7 @@ class CommandInfoWikiTest {
             assertNull(player.nextMessage(), "nothing follows the refusal");
         }
 
-        /**
-         * The wiki title-cases every word but the short joining ones, which is why the slug is built
-         * rather than derived from the material name — see {@code CustomMaterials.wikiSlugOf}.
-         */
+        /** The wiki title-cases all but short joining words, so the slug is built: see {@code CustomMaterials.wikiSlugOf}. */
         @Test
         void theSlugFollowsTheWikiTitleRules() {
             PlayerMock player = playerHunting(Material.HEART_OF_THE_SEA, Material.STONE, false);

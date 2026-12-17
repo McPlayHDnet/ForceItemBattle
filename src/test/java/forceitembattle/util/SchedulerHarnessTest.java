@@ -15,28 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 
-/**
- * That {@link Scheduler} can be driven from a test at all, and how.
- *
- * <p>This file exists because the codebase spent a full pass believing the opposite: comments in
- * {@code CommandPositionTest} and {@code ClickableItemsListenerTest} said scheduled work was out of
- * reach because it "needs a real registered plugin". True of the Mockito-only harness, and false
- * from the day MockBukkit arrived — but nothing re-checked it, so every delayed body in the plugin
- * was written off as untestable on the strength of a stale sentence.
- *
- * <p>So the point of these four tests is not the assertions, which are close to trivial. It is that
- * the idiom below is executable and therefore cannot quietly stop being true:
- *
- * <pre>
- *   Scheduler.init(MockBukkit.createMockPlugin());        // in setup
- *   server.getScheduler().performTicks(n);                // to advance
- *   Scheduler.reset();                                    // in teardown, beside unmock()
- * </pre>
- *
- * <p>The teardown half is not decoration. {@code Scheduler}'s plugin is static and outlives the
- * server a test class mocks, so without {@link Scheduler#reset()} the next class to schedule hands
- * its work to a torn-down plugin and passes or fails on class ordering.
- */
+// Executable copy of the harness idiom: Scheduler.init(MockBukkit.createMockPlugin()) in setup, performTicks(n) to
+// advance, Scheduler.reset() in teardown, since the static plugin outlives the server and leaks across test classes.
 class SchedulerHarnessTest {
 
     private ServerMock server;
@@ -88,11 +68,7 @@ class SchedulerHarnessTest {
         assertEquals(0, runs.get(), "a cancelled task must not run");
     }
 
-    /**
-     * The reason {@link Scheduler#runTimerSync} takes a {@code BukkitRunnable} and not a
-     * {@code Runnable}: nine of the plugin's repeating bodies end themselves this way, and only a
-     * {@code BukkitRunnable} can reach its own task to do it.
-     */
+    /** Why {@link Scheduler#runTimerSync} takes a {@code BukkitRunnable}: only it can reach its own task to cancel itself. */
     @Test
     @DisplayName("a repeating body can cancel itself from inside")
     void repeatingTaskTicksAndSelfCancels() {

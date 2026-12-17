@@ -26,10 +26,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * The 60-second life of a skip vote: the wiring — the clock, the chat and the joker charge. The
- * tally itself is {@code model/SkipVote} and is tested there.
- */
+/** The wiring of a skip vote's 60 seconds; the tally itself is tested in {@code model/SkipVote}. */
 class VoteSkipExpiryTest {
 
     private static final long SIXTY_SECONDS_IN_TICKS = 20L * 60L;
@@ -78,7 +75,6 @@ class VoteSkipExpiryTest {
         return (PlayerMock) entry.player();
     }
 
-    /** Everything this player has been told since it was last called. */
     private static String screenOf(PlayerMock player) {
         StringBuilder said = new StringBuilder();
         String line;
@@ -115,7 +111,6 @@ class VoteSkipExpiryTest {
             assertTrue(!votes.isVoteInProgress(), "the vote should have expired on its own");
         }
 
-        /** The initiator's own YES is the only vote, so 1–0 carries without a coin flip. */
         @Test
         void anUnopposedVoteCarriesAndSkipsTheItem() {
             ForceItemPlayer starter = joinPlaying("Understudy1");
@@ -127,7 +122,7 @@ class VoteSkipExpiryTest {
             verify(assignment).skipAll(starter, false);
         }
 
-        /** The vote costs a joker whether or not it carried — the comment at :127 says so. */
+        /** The vote costs a joker whether or not it carried. */
         @Test
         void theJokerIsSpentOnExpiry() {
             ForceItemPlayer starter = joinPlaying("Understudy1");
@@ -157,7 +152,7 @@ class VoteSkipExpiryTest {
     @Nested
     class Quorum {
 
-        /** Everyone having voted ends it early, and the pending expiry must not fire again after. */
+        /** The pending expiry must not fire again after everyone voted. */
         @Test
         void everyoneVotingEndsItBeforeTheMinute() {
             ForceItemPlayer starter = joinPlaying("Understudy1");
@@ -172,7 +167,7 @@ class VoteSkipExpiryTest {
             verify(assignment).skipAll(starter, false);
         }
 
-        /** Quorum once counted {@code roster.players()}, so a spectator could close the poll early. */
+        /** Quorum must count participants, not {@code roster.players()}, or a spectator can close the poll early. */
         @Test
         void aSpectatorCannotVoteAndCannotCloseThePoll() {
             ForceItemPlayer starter = joinPlaying("Understudy1");
@@ -187,7 +182,6 @@ class VoteSkipExpiryTest {
             assertTrue(screenOf(playerOf(spectator)).contains("players in the round"));
         }
 
-        /** The other half: a spectator does not pad the denominator either. */
         @Test
         void aSpectatorDoesNotInflateTheQuorum() {
             ForceItemPlayer starter = joinPlaying("Understudy1");
@@ -217,12 +211,7 @@ class VoteSkipExpiryTest {
         }
     }
 
-    /**
-     * The button and the pool, after a vote. {@code endVoting} once charged the pool and left the
-     * hotbar stack alone, so the button read one too high until {@code /fixskips} repaired it. A test
-     * of {@code JokerSpend} alone passes throughout: the arithmetic was never the problem, the wiring
-     * was.
-     */
+    /** A vote must charge both the pool and the hotbar stack; {@code JokerSpend} alone passes even when the wiring is wrong. */
     @Nested
     class TheButtonAgreesWithThePool {
 
@@ -256,7 +245,6 @@ class VoteSkipExpiryTest {
             assertEquals(2, jokerStackOf(starter));
         }
 
-        /** Spending the last one leaves no button at all, rather than a stack of zero. */
         @Test
         void theLastJokerLeavesNoButton() {
             ForceItemPlayer starter = joinPlaying("Understudy1", 1);
@@ -270,7 +258,6 @@ class VoteSkipExpiryTest {
         }
     }
 
-    /** The minute is play time: a pause holds it, and the end of the round drops the vote. */
     @Nested
     class TheRoundAroundIt {
 
@@ -310,7 +297,6 @@ class VoteSkipExpiryTest {
         }
     }
 
-    /** A carried vote must skip the item it was about, never the one that replaced it. */
     @Nested
     class TheItemMovesOn {
 

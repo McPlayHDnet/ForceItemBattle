@@ -42,11 +42,7 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
-/**
- * {@link ResultStage}, driven through MockBukkit's scheduler. What the client draws — interpolation,
- * glow, billboarding — is not observable here; where each entity is, what it carries and when the
- * callbacks fire is.
- */
+/** Client-side rendering (interpolation, glow, billboarding) is not observable here; positions, contents and callbacks are. */
 class ResultStageTest {
 
     /** Longer than any reveal below takes. */
@@ -121,7 +117,6 @@ class ResultStageTest {
             assertTrue(first.getVehicle() != second.getVehicle(), "one seat each");
         }
 
-        /** A seat each, floating, with nothing built under the audience. */
         @Test
         void theAudienceFloats() {
             PlayerMock player = server.addPlayer("Understudy1");
@@ -145,7 +140,6 @@ class ResultStageTest {
             assertTrue(player.getVehicle().getLocation().getY() > ground);
         }
 
-        /** Items float in open sky: nothing is built behind them, only the waiting title. */
         @Test
         void nothingIsBuiltUntilTheFirstItemLands() {
             open();
@@ -259,11 +253,7 @@ class ResultStageTest {
             assertEquals(StagePalette.glowOf(Rarity.LEGENDARY), glowing.getFirst().getGlowColorOverride());
         }
 
-        /**
-         * The renderer turns item displays half a turn by itself, so every item carries a half turn
-         * back or the viewer sees its reverse. Checked after the flight, where a transformation
-         * built without it would have lost it.
-         */
+        /** The renderer turns item displays half a turn itself, so each carries a half turn back; checked after the flight. */
         @Test
         void everyItemFacesTheViewer() {
             PlayerMock player = server.addPlayer("Understudy1");
@@ -279,7 +269,6 @@ class ResultStageTest {
             }
         }
 
-        /** Every settled item faces the same way, flat like an inventory slot, not billboarded. */
         @Test
         void everyItemLiesFlatOnTheCanvas() {
             PlayerMock player = server.addPlayer("Understudy1");
@@ -296,7 +285,6 @@ class ResultStageTest {
             }
         }
 
-        /** No backing of any kind: after a full reveal, the only blocks built are none at all. */
         @Test
         void theItemsHangInOpenSky() {
             PlayerMock player = server.addPlayer("Understudy1");
@@ -368,7 +356,7 @@ class ResultStageTest {
             }
         }
 
-        /** The winner's name, title and chime used to land on the same tick as the podium and its fanfare. */
+        /** The winner's name, title and chime must not land on the same tick as the podium and its fanfare. */
         @Test
         void thePodiumWaitsForTheWinnersName() {
             PlayerMock player = server.addPlayer("Understudy1");
@@ -382,7 +370,7 @@ class ResultStageTest {
             assertFalse(world.getEntitiesByClass(BlockDisplay.class).isEmpty());
         }
 
-        /** A comma-joined team line ran wide enough to cover the neighbouring steps' labels. */
+        /** A comma-joined team line runs wide enough to cover the neighbouring steps' labels. */
         @Test
         void anUnnamedTeamIsListedAMemberPerLine() {
             PlayerMock alice = server.addPlayer("Alice");
@@ -403,7 +391,6 @@ class ResultStageTest {
     @Nested
     class TheFinaleStaysStill {
 
-        /** The winner's items used to spin once the result was out; they stay facing the viewer. */
         @Test
         void theItemsDoNotTurnOnceTheWinnerIsOut() {
             PlayerMock player = server.addPlayer("Understudy1");
@@ -422,7 +409,6 @@ class ResultStageTest {
             }
         }
 
-        /** The podium floats like the seats: in front of the canvas face, only the steps are built. */
         @Test
         void thePodiumFloats() {
             PlayerMock player = server.addPlayer("Understudy1");

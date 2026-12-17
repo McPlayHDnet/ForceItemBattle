@@ -26,18 +26,8 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * {@code /forceteam}: putting one or two named players into a team before the round starts.
- *
- * <p>Three gates stack on it and the order they are declared in is what a player sees: not an op,
- * teams not enabled, round already started. All three are asserted, because a command that can
- * rewrite the roster is one where "refused for the wrong reason" and "not refused at all" are hard
- * to tell apart from the outside.
- *
- * <p>{@link Solo} pins the two-argument form, which passes {@code null} as the second member. That
- * is the intended shape — {@code TeamsManager.create}'s second parameter is {@code @Nullable} —
- * and it is the half that is easy to lose to a "surely both are required" tidy-up.
- */
+// Gate order is what a player sees: not an op, teams not enabled, round already started.
+// The two-argument form passes a null partner on purpose: TeamsManager.create's second parameter is nullable.
 class CommandForceTeamTest {
 
     private ServerMock server;
@@ -71,7 +61,6 @@ class CommandForceTeamTest {
         return player;
     }
 
-    /** Joins someone and puts them on the roster, which is where {@code create} reads them from. */
     private ForceItemPlayer joinOnRoster(String name) {
         PlayerMock player = this.server.addPlayer(name);
         ForceItemPlayer entry = new ForceItemPlayer(player, Material.DIRT, 0, 0);
@@ -98,7 +87,6 @@ class CommandForceTeamTest {
             assertSaid(admin, "Redstone");
         }
 
-        /** The team name is taken verbatim, not lowercased or normalised. */
         @Test
         void theTeamNameIsTakenAsTyped() {
             PlayerMock admin = joinOp("Admin");
@@ -165,7 +153,6 @@ class CommandForceTeamTest {
             verifyNoInteractions(teams);
         }
 
-        /** And the second is checked before anything is created, not after. */
         @Test
         void anOfflineSecondPlayerIsRefusedBeforeTheTeamIsMade() {
             PlayerMock admin = joinOp("Admin");
@@ -213,10 +200,7 @@ class CommandForceTeamTest {
             verifyNoInteractions(teams);
         }
 
-        /**
-         * The countdown counts as started: {@code STARTING} has already frozen the roster and
-         * assigned teams, so editing them here would leave the two disagreeing.
-         */
+        /** {@code STARTING} has already frozen the roster and assigned teams, so editing them would leave the two disagreeing. */
         @Test
         void soIsTheCountdown() {
             PlayerMock admin = joinOp("Admin");

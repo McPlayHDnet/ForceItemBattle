@@ -91,7 +91,6 @@ class TeamsManagerTest {
             assertEquals(1, teams.getTeams().size());
         }
 
-        /** No team of the inviter's may exist unless the round can see it. */
         @Test
         void everyAssignedTeamIsRegistered() {
             ForceItemPlayer a = join("Understudy1");
@@ -176,7 +175,7 @@ class TeamsManagerTest {
     @Nested
     class TeamIds {
 
-        /** teams.size() + 1 handed a new team the id of one still in play once an earlier one disbanded. */
+        /** {@code teams.size() + 1} once handed a new team the id of one still in play after an earlier one disbanded. */
         @Test
         void aDisbandedTeamsSuccessorDoesNotReuseALiveId() {
             ForceItemPlayer a = join("Understudy1");
@@ -231,7 +230,6 @@ class TeamsManagerTest {
             assertTrue(teams.getTeams().stream().noneMatch(team -> team.getPlayers().contains(spectator)));
         }
 
-        /** Someone who teamed up by hand and then switched to spectating is taken off that team. */
         @Test
         void aSpectatorIsTakenOffAHandMadeTeam() {
             ForceItemPlayer player = join("Understudy1");

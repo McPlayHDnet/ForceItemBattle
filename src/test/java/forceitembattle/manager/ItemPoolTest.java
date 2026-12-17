@@ -20,7 +20,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** The unlock schedule and the generation-pool cache, which must not go stale unnoticed. */
 class ItemPoolTest {
     private ItemDifficultiesManager items;
     private final RoundClock roundClock = new RoundClock();
@@ -41,7 +40,6 @@ class ItemPoolTest {
         items.enable();
     }
 
-    /** Puts the clock at {@code elapsedMinutes} into a round of {@code durationMinutes}. */
     private void clock(int durationMinutes, int elapsedMinutes) {
         roundClock.startRound(durationMinutes * 60);
         roundClock.setSecondsLeft(durationMinutes * 60 - elapsedMinutes * 60);
@@ -61,10 +59,7 @@ class ItemPoolTest {
         assertEquals(List.of(State.EARLY, State.MID, State.LATE), items.getActiveStates());
     }
 
-    /**
-     * The fixed marks stay fixed as the round gets longer — that is the whole reason for the
-     * threshold. On a 90-minute game the percentage schedule would hold LATE back for 26 minutes.
-     */
+    /** On a 90-minute game the percentage schedule would hold LATE back for 26 minutes. */
     @Test
     void fixedMarksDoNotDriftWithRoundLength() {
         items.configureUnlockSchedule(90);
@@ -208,7 +203,6 @@ class ItemPoolTest {
                 "NETHER-tagged item survived HARD=false");
     }
 
-    /** With HARD on but EXTREME off, only the EXTREME-tagged items drop out. */
     @Test
     void disablingExtremeKeepsNetherItems() {
         items.configureUnlockSchedule(60);

@@ -27,15 +27,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-/**
- * Which backpack a player gets when they ask for one.
- *
- * <p>Exists because {@code /bp} was broken for the whole of every team round: it called
- * {@code openPlayerBackpack} unconditionally, which looked up the solo map, found nothing for a
- * player whose backpack is their team's, and passed {@code null} to {@code openInventory} — so the
- * command answered "An internal error occurred" while the slot-8 backpack item, which did branch on
- * {@code isInTeam()}, worked. The rule now lives in one place and both callers use it.
- */
+/** Pins a regression where {@code /bp} opened the solo map's null backpack for every team player. */
 class BackpackManagerTest {
 
     private ServerMock server;
@@ -86,7 +78,6 @@ class BackpackManagerTest {
     @Nested
     class InATeam {
 
-        /** The regression: this is the case that used to throw. */
         @Test
         void opensTheTeamBackpackRatherThanLookingUpAnEmptySoloMap() {
             ForceItemPlayer alice = join("Alice");
@@ -116,7 +107,6 @@ class BackpackManagerTest {
             assertSame(backpacks.getTeamBackpack(team), backpacks.getBackpackForPlayer(alice.player()));
         }
 
-        /** A teammate set up late, e.g. after rejoining mid-round, used to replace the shared backpack. */
         @Test
         void aLateTeammateKeepsTheSharedBackpackAndItsContents() {
             ForceItemPlayer alice = join("Alice");
@@ -161,7 +151,7 @@ class BackpackManagerTest {
             assertEquals(27, backpacks.getPlayerBackpack(alice.player()).getSize());
         }
 
-        /** Presets keep their rows outside the settings section, which the settings lookup used to read as 0. */
+        /** Presets keep their rows outside the settings section. */
         @Test
         void followsTheActivePresetsOwnRows() {
             GamePreset preset = new GamePreset();
@@ -178,10 +168,7 @@ class BackpackManagerTest {
     @Nested
     class WithNoBackpackCreated {
 
-        /**
-         * Reachable in play: switching BACKPACK on mid-round means nobody had one created at start.
-         * A refusal is the answer; the command used to die with an internal error.
-         */
+        /** Reachable in play: switching BACKPACK on mid-round means nobody had one created at start. */
         @Test
         void refusesInsteadOfThrowing() {
             ForceItemPlayer alice = join("Alice");

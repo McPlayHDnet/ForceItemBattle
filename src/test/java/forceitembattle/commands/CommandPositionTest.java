@@ -33,17 +33,8 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
-/**
- * {@code /pos}: the shared list of structure locations players call out to each other.
- *
- * <p>The dispatch has no subcommand keyword — whether {@code /pos fortress} <em>saves</em> where you
- * stand or <em>shows</em> where someone else saved depends on whether the name already exists.
- * Backwards, it overwrites a teammate's location and the only sign is changed coordinates.
- *
- * <p>{@code remove} is the one real keyword and the only part carrying a permission node
- * ({@code forceitembattle.position.remove}) rather than a {@link Precondition} — the kind of node
- * that gets dropped from a permissions file unnoticed, so both sides are asserted.
- */
+// /pos <name> saves if the name is new and shows if it exists; backwards, it overwrites a teammate's location silently.
+// remove is gated by a permission node (forceitembattle.position.remove), not a Precondition, so both sides are asserted.
 class CommandPositionTest {
 
     private ServerMock server;
@@ -81,7 +72,6 @@ class CommandPositionTest {
         ((CustomCommand) this.command).setContext(contextWith(state, this.roster, settings));
     }
 
-    /** Joins someone and puts them on the roster, which is what {@code /pos} requires. */
     private PlayerMock joinPlaying(String name) {
         PlayerMock player = this.server.addPlayer(name);
         player.teleport(new Location(this.world, 120, 65, -30));
@@ -97,7 +87,6 @@ class CommandPositionTest {
         this.command.onCommand(player, null, "pos", args);
     }
 
-    /** Runs the command, then lets the async body it scheduled finish. */
     private void runAndSettle(PlayerMock player, String... args) {
         run(player, args);
         this.server.getScheduler().waitAsyncTasksFinished();
@@ -115,7 +104,6 @@ class CommandPositionTest {
             verify(positions).createPosition(eq("fortress"), any(Location.class));
         }
 
-        /** Names are not one word: the arguments are rejoined. */
         @Test
         void aMultiWordNameIsKeptWhole() {
             PlayerMock player = joinPlaying("Understudy1");
@@ -125,7 +113,6 @@ class CommandPositionTest {
             verify(positions).createPosition(eq("nether fortress"), any(Location.class));
         }
 
-        /** The point of the command: everyone is told, not just the person who saved it. */
         @Test
         void thewholeServerIsToldWhoSavedWhatAndWhere() {
             PlayerMock player = joinPlaying("Understudy1");
@@ -139,10 +126,7 @@ class CommandPositionTest {
             assertTrue(heard.contains("120"), "the coordinates are in the announcement:\n" + heard);
         }
 
-        /**
-         * The dispatch decision. An existing name shows rather than saves, so a teammate's saved
-         * coordinates are never quietly replaced by yours.
-         */
+        /** An existing name shows rather than saves, so a teammate's coordinates are never quietly replaced. */
         @Test
         void anExistingNameIsNotOverwritten() {
             PlayerMock player = joinPlaying("Understudy1");
@@ -194,10 +178,7 @@ class CommandPositionTest {
             verify(positions, never()).removePosition(any());
         }
 
-        /**
-         * The hand-checked node. It is the only one in the plugin, so nothing else would notice if
-         * it stopped being enforced.
-         */
+        /** The only hand-checked permission node in the plugin, so nothing else would notice if it stopped being enforced. */
         @Test
         void withoutTheNodeNothingIsRemoved() {
             PlayerMock player = joinPlaying("Understudy1");
@@ -224,7 +205,7 @@ class CommandPositionTest {
     @Nested
     class WhoMayUseIt {
 
-        /** Deliberately silent rather than a refusal, which is how it behaved before the sweep. */
+        /** Deliberately silent rather than a refusal. */
         @Test
         void aSpectatorIsIgnoredWithoutAWord() {
             PlayerMock player = joinPlaying("Understudy1");
@@ -281,7 +262,6 @@ class CommandPositionTest {
         }
     }
 
-    /** {@code /pos} and {@code /pos list} — the whole shared list, distances included. */
     @Nested
     class Listing {
 
@@ -319,11 +299,7 @@ class CommandPositionTest {
         }
     }
 
-    /**
-     * {@code /pos <existing name>} — the branch that shows rather than saves. The dispatch decision
-     * is covered in {@link Saving}; what is pinned here is that the async body actually runs and
-     * that it draws the line, which is the half that was unreachable.
-     */
+    /** Pins that the async body actually runs and draws the line; the dispatch decision is covered in {@link Saving}. */
     @Nested
     class Showing {
 
