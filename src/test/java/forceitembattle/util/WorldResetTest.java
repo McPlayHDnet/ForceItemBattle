@@ -1,8 +1,8 @@
 package forceitembattle.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,22 +11,38 @@ import org.junit.jupiter.api.io.TempDir;
 
 class WorldResetTest {
     @TempDir
-    Path server;
+    Path home;
 
     @Test
-    void theDimensionLayoutResetsTheWholeLevel() throws IOException {
-        Path level = Files.createDirectories(this.server.resolve("world"));
+    void theLevelInsideTheServerFolderIsDeleted() throws IOException {
+        Path server = Files.createDirectories(this.home.resolve("server"));
+        Path level = Files.createDirectories(server.resolve("world"));
         Files.createFile(level.resolve("level.dat"));
-        File overworld = Files.createDirectories(level.resolve("dimensions/minecraft/overworld")).toFile();
 
-        assertEquals(level.toFile(), WorldReset.levelRoot(overworld));
+        assertTrue(WorldReset.isSafeToDelete(level, server));
     }
 
     @Test
-    void theFlatLayoutResetsTheWorldFolder() throws IOException {
-        Path level = Files.createDirectories(this.server.resolve("world"));
-        Files.createFile(level.resolve("level.dat"));
+    void aFolderWithoutLevelDatIsKept() throws IOException {
+        Path server = Files.createDirectories(this.home.resolve("server"));
+        Path level = Files.createDirectories(server.resolve("world"));
 
-        assertEquals(level.toFile(), WorldReset.levelRoot(level.toFile()));
+        assertFalse(WorldReset.isSafeToDelete(level, server));
+    }
+
+    @Test
+    void theServerFolderItselfIsKept() throws IOException {
+        Path server = Files.createDirectories(this.home.resolve("server"));
+        Files.createFile(server.resolve("level.dat"));
+
+        assertFalse(WorldReset.isSafeToDelete(server.resolve("."), server));
+    }
+
+    @Test
+    void aFolderAboveTheServerIsKept() throws IOException {
+        Path server = Files.createDirectories(this.home.resolve("server"));
+        Files.createFile(this.home.resolve("level.dat"));
+
+        assertFalse(WorldReset.isSafeToDelete(server.resolve(".."), server));
     }
 }

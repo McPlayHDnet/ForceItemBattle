@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.Bukkit;
@@ -13,7 +14,7 @@ public final class WorldReset {
 
     /** The seed is written before the delete, so a failed delete still boots, on the old seed. */
     public void scheduleReset(Long seed) {
-        File world = levelRoot(Bukkit.getWorlds().getFirst().getWorldFolder().toPath().normalize().toFile());
+        File world = Bukkit.getServer().getLevelDirectory().toFile();
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             try {
                 writeLevelSeed(seed == null ? "" : Long.toString(seed));
@@ -23,10 +24,13 @@ public final class WorldReset {
             }
 
             try {
-                if (world.exists()) {
-                    FileUtils.deleteDirectory(world);
-                    System.out.println("[FIB] World deleted successfully.");
+                if (!isSafeToDelete(world.toPath(), Path.of(""))) {
+                    System.out.println("[FIB] Not deleting " + world.getAbsolutePath()
+                            + ": it has no level.dat or contains the server folder. Check level-name in server.properties.");
+                    return;
                 }
+                FileUtils.deleteDirectory(world);
+                System.out.println("[FIB] World deleted successfully.");
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -35,17 +39,13 @@ public final class WorldReset {
         Bukkit.restart();
     }
 
-    /**
-     * On 26.x a world's folder is {@code world/dimensions/minecraft/overworld}; deleting only that would
-     * keep the player data and the other dimensions. The level root is the folder holding {@code level.dat}.
-     */
-    static File levelRoot(File worldFolder) {
-        for (File dir = worldFolder; dir != null; dir = dir.getParentFile()) {
-            if (new File(dir, "level.dat").isFile()) {
-                return dir;
-            }
-        }
-        return worldFolder;
+    /** Guards against a level-name like ".", ".." or an absolute path pointing the delete at the server or above it. */
+    static boolean isSafeToDelete(Path levelDirectory, Path serverDirectory) throws IOException {
+        if (!Files.isRegularFile(levelDirectory.resolve("level.dat"))) return false;
+
+        Path level = levelDirectory.toRealPath();
+        Path server = serverDirectory.toRealPath();
+        return !server.startsWith(level);
     }
 
     /** Rewrites the {@code level-seed} line in place, appending it when the file has none. */
